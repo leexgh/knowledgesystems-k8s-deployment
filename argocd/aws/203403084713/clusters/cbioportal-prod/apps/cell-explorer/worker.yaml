@@ -1,0 +1,59 @@
+# Background job worker (SAQ): runs the cell index sync as one job per dataset,
+# with retries, and any other queued jobs. Same image and config as the API;
+# QUEUE_REDIS_URL turns the queue on. Bump the image together with deployment.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cell-explorer-worker
+  namespace: cell-explorer
+  labels:
+    app: cell-explorer-worker
+  annotations:
+    secret.reloader.stakater.com/reload: "k8s-aws-creds-manager,cell-explorer-secrets"
+    configmap.reloader.stakater.com/reload: "cell-explorer-config"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cell-explorer-worker
+  template:
+    metadata:
+      labels:
+        app: cell-explorer-worker
+    spec:
+      nodeSelector:
+        workload: cell-explorer
+      tolerations:
+        - key: "workload"
+          operator: "Equal"
+          value: "cell-explorer"
+          effect: "NoSchedule"
+      containers:
+        - name: worker
+          image: ghcr.io/cbioportal/cell-explorer-py:sha-aa3fdf6@sha256:0fc91ed02f5e8c5d359fa14792ea2e138d785cbc82e3581335937969d0c01988
+          imagePullPolicy: IfNotPresent
+          # The API runs migrations on boot; the worker only runs jobs.
+          command: ["sh", "-c", "exec uv run --project packages/api saq cell_explorer_api.worker.settings"]
+          envFrom:
+            - configMapRef:
+                name: cell-explorer-config
+            - secretRef:
+                name: cell-explorer-secrets
+          env:
+            - name: QUEUE_REDIS_URL
+              value: "redis://cell-explorer-redis:6379"
+          volumeMounts:
+            - name: aws-creds
+              mountPath: /root/.aws
+              readOnly: true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+      volumes:
+        - name: aws-creds
+          secret:
+            secretName: k8s-aws-creds-manager

@@ -1,0 +1,73 @@
+# Redis for the cell-explorer job queue (SAQ). Holds only queued jobs: every
+# job is also recorded in Postgres and the index sync re-queues missing work
+# each minute, so no persistence and a restart loses nothing that matters.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cell-explorer-redis
+  namespace: cell-explorer
+  labels:
+    app: cell-explorer-redis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cell-explorer-redis
+  template:
+    metadata:
+      labels:
+        app: cell-explorer-redis
+    spec:
+      nodeSelector:
+        workload: cell-explorer
+      tolerations:
+        - key: "workload"
+          operator: "Equal"
+          value: "cell-explorer"
+          effect: "NoSchedule"
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          args:
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --maxmemory
+            - 200mb
+            - --maxmemory-policy
+            - noeviction
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cell-explorer-redis
+  namespace: cell-explorer
+spec:
+  selector:
+    app: cell-explorer-redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+      name: redis
+  type: ClusterIP
