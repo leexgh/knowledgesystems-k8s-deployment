@@ -33,6 +33,11 @@ spec:
         - name: oncokb-core-data-legacy
           port: 8888
     - kind: Rule
+      match: Host(`transcript.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-transcript
+          port: 9090
+    - kind: Rule
       match: Host(`airflow.oncokb.aws.mskcc.org`)
       services:
         - name: oncokb-airflow-web
