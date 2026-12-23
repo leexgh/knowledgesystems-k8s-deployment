@@ -66,11 +66,6 @@ spec:
           value: "8888"
         - name: MONGODB_URI
           value: mongodb://gn-mongo-grch38-ensembl95-blue:27017/annotator?connectTimeoutMS=120000
-        - name: SENTRY_DSN
-          valueFrom: 
-            secretKeyRef:
-              name: genome-nexus-sentry-dsn
-              key: dsn
         # Datadog Environment Variables
         - name: DD_PROFILING_ENABLED
           value: "true"

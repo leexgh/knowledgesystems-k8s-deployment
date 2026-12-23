@@ -26,11 +26,6 @@ spec:
           value: "8888"
         - name: MONGODB_URI
           value: mongodb://gn-mongo-grch37-ensembl111-green:27017/annotator?connectTimeoutMS=120000
-        - name: SENTRY_DSN
-          valueFrom: 
-            secretKeyRef:
-              name: genome-nexus-sentry-dsn
-              key: dsn
         image: genomenexus/gn-spring-boot:2.2.3
         imagePullPolicy: Always
         command: [ "java" ]
