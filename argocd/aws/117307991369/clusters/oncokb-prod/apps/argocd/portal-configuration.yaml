@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portal-configuration
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/oncokb/portal-configuration.git
+      path: argocd/aws/117307991369/clusters/oncokb-prod
+      targetRevision: HEAD
+      directory:
+        recurse: true
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
