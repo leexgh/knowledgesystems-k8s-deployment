@@ -25,28 +25,28 @@ locals {
         (var.LABEL_KEY) = "ingress"
       }
     }
-    curation = {
-      instance_types = ["t4g.large"]
-      ami_type       = "BOTTLEROCKET_ARM_64"
-      desired_size   = 4
-      max_size       = 4
-      min_size       = 4
-      taints = {
-        dedicated = {
-          key    = var.TAINT_KEY
-          value  = "curation"
-          effect = var.TAINT_EFFECT
-        }
-      }
-      labels = {
-        (var.LABEL_KEY) = "curation"
-      }
-      tags = {
-        cdsi-app   = "curation"
-        cdsi-team  = "oncokb"
-        cdsi-owner = "luc2@mskcc.org"
-      }
-    }
+    # curation = {
+    #   instance_types = ["t4g.large"]
+    #   ami_type       = "BOTTLEROCKET_ARM_64"
+    #   desired_size   = 4
+    #   max_size       = 4
+    #   min_size       = 4
+    #   taints = {
+    #     dedicated = {
+    #       key    = var.TAINT_KEY
+    #       value  = "curation"
+    #       effect = var.TAINT_EFFECT
+    #     }
+    #   }
+    #   labels = {
+    #     (var.LABEL_KEY) = "curation"
+    #   }
+    #   tags = {
+    #     cdsi-app   = "curation"
+    #     cdsi-team  = "oncokb"
+    #     cdsi-owner = "luc2@mskcc.org"
+    #   }
+    # }
     # Named agcg, not acgc — every other resource for this app (secrets,
     # k8s manifest) uses acgc, matching the app's real name/acronym, but
     # this node group is already live under agcg. Renaming the map key
@@ -165,28 +165,28 @@ locals {
     #     cdsi-owner = "luc2@mskcc.org"
     #   }
     # }
-    redis-cl = {
-      instance_types = ["r7g.xlarge"]
-      ami_type       = "BOTTLEROCKET_ARM_64"
-      desired_size   = 2
-      max_size       = 2
-      min_size       = 2
-      taints = {
-        dedicated = {
-          key    = var.TAINT_KEY
-          value  = "redis-cl"
-          effect = var.TAINT_EFFECT
-        }
-      }
-      labels = {
-        (var.LABEL_KEY) = "redis-cl"
-      }
-      tags = {
-        cdsi-app   = "redis-cl"
-        cdsi-team  = "oncokb"
-        cdsi-owner = "luc2@mskcc.org"
-      }
-    }
+    # redis-cl = {
+    #   instance_types = ["r7g.xlarge"]
+    #   ami_type       = "BOTTLEROCKET_ARM_64"
+    #   desired_size   = 2
+    #   max_size       = 2
+    #   min_size       = 2
+    #   taints = {
+    #     dedicated = {
+    #       key    = var.TAINT_KEY
+    #       value  = "redis-cl"
+    #       effect = var.TAINT_EFFECT
+    #     }
+    #   }
+    #   labels = {
+    #     (var.LABEL_KEY) = "redis-cl"
+    #   }
+    #   tags = {
+    #     cdsi-app   = "redis-cl"
+    #     cdsi-team  = "oncokb"
+    #     cdsi-owner = "luc2@mskcc.org"
+    #   }
+    # }
     # beta = {
     #   instance_types = ["t4g.2xlarge"]
     #   ami_type       = "BOTTLEROCKET_ARM_64"

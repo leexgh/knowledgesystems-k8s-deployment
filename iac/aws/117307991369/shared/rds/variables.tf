@@ -45,8 +45,14 @@ variable "DB_INSTANCE_IDENTIFIER" {
   default     = "oncokb-prod-db"
 }
 
+variable "SNAPSHOT_IDENTIFIER" {
+  description = "ARN of the DB snapshot the instance is restored from. Changing it replaces the instance."
+  type        = string
+  default     = "arn:aws:rds:us-east-1:117307991369:snapshot:oncokb-public-db-2026-12-20-local-copy-on-dec-23"
+}
+
 variable "DB_NAME" {
-  description = "Initial database name. Leave null to create no database."
+  description = "Initial database name. Leave null when restoring from a snapshot, which already contains its databases."
   type        = string
   default     = null
   nullable    = true
@@ -71,7 +77,7 @@ variable "DB_INSTANCE_CLASS" {
 }
 
 variable "MASTER_USERNAME" {
-  description = "Master username for the DB instance"
+  description = "Master username for the DB instance. Must match the snapshot's master username, which a restore can't change."
   type        = string
   default     = "admin"
 }
