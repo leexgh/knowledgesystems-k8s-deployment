@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://github.com/knowledgesystems/portal-configuration.git
+    - repoURL: https://github.com/oncokb/portal-configuration.git
       path: argocd/aws/525746261705/clusters/oncokb-internal
       targetRevision: HEAD
       directory:
