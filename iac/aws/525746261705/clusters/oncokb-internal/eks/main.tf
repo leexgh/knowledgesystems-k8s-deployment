@@ -87,3 +87,31 @@ module "eks_cluster" {
     })
   }
 }
+
+resource "helm_release" "argocd" {
+  namespace        = "argocd"
+  create_namespace = true
+  name             = "argocd"
+  repository       = "https://argoproj.github.io/argo-helm"
+  chart            = "argo-cd"
+  version          = "10.20.13"
+
+  values = [
+    yamlencode({
+      global = {
+        nodeSelector = {
+          (var.LABEL_KEY) = "addons"
+        }
+      }
+      configs = {
+        params = {
+          # TLS terminates at the load balancer in front of Traefik.
+          "server.insecure" = true
+        }
+      }
+    })
+  ]
+
+  # Provider references only wait for the control plane; pods also need the node groups.
+  depends_on = [module.eks_cluster]
+}

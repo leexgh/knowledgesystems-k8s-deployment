@@ -1,0 +1,39 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`germline-v2-core.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-core-germline-v2
+          port: 8888
+    - kind: Rule
+      match: Host(`germline-v3-core.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-core-germline-v3
+          port: 8888
+    - kind: Rule
+      match: Host(`cbx.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-core-cbx
+          port: 8888
+    - kind: Rule
+      match: Host(`pub-data-17.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-core-pub-data-2017
+          port: 8888
+    - kind: Rule
+      match: Host(`data-legacy.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-core-data-legacy
+          port: 8888
+    - kind: Rule
+      match: Host(`airflow.oncokb.aws.mskcc.org`)
+      services:
+        - name: oncokb-airflow-web
+          port: 8080

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: redis
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/525746261705/clusters/oncokb-internal/apps/redis
+      targetRevision: HEAD
+      directory:
+        recurse: true
+      ref: k8s-repo
+    - repoURL: registry-1.docker.io/bitnamicharts
+      targetRevision: 8.4.0
+      chart: redis-cluster
+      helm:
+        releaseName: oncokb-redis-cluster
+        valueFiles:
+          - $k8s-repo/argocd/aws/525746261705/clusters/oncokb-internal/apps/redis/values.yaml
+        parameters:
+          - name: global.imagePullSecrets[0]
+            value: oncokb-dockerhub-creds
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,4 @@
+nodeSelector:
+  workload: lg-general
+persistence:
+  enabled: false
