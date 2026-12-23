@@ -13,11 +13,6 @@ spec:
         - name: oncokb-core-germline-v2
           port: 8888
     - kind: Rule
-      match: Host(`germline-v3-core.oncokb.aws.mskcc.org`)
-      services:
-        - name: oncokb-core-germline-v3
-          port: 8888
-    - kind: Rule
       match: Host(`cbx.oncokb.aws.mskcc.org`)
       services:
         - name: oncokb-core-cbx
