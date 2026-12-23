@@ -1,0 +1,73 @@
+image:
+  tag: v3.6.7
+providers:
+  kubernetesCRD:
+    enabled: true
+deployment:
+  replicas: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+nodeSelector:
+  workload: lg-general
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+logs:
+  access:
+    enabled: true
+    format: json
+    fields:
+      general:
+        defaultmode: keep
+      headers:
+        defaultmode: keep
+        names:
+          Authorization: redact
+          Cookie: redact
+          Set-Cookie: redact
+additionalArguments:
+  - "--serversTransport.forwardingTimeouts.dialTimeout=300s"
+  - "--serversTransport.forwardingTimeouts.responseHeaderTimeout=300s"
+  - "--serversTransport.forwardingTimeouts.idleConnTimeout=300s"
+ports:
+  web:
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    forwardedHeaders:
+      trustedIPs:
+        - "10.20.0.0/24" # Primary IPv4 CIDR of the cluster VPC
+    proxyProtocol:
+      trustedIPs:
+        - "10.20.0.0/24"
+  websecure:
+    # The load balancer terminates TLS with the ACM certificate, so this entrypoint receives plain HTTP.
+    http:
+      tls:
+        enabled: false
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    forwardedHeaders:
+      trustedIPs:
+        - "10.20.0.0/24"
+    proxyProtocol:
+      trustedIPs:
+        - "10.20.0.0/24"
+service:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+    # TODO: ARN of an ACM certificate in account 525746261705 covering *.oncokb.aws.mskcc.org
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: REPLACE_WITH_ACM_CERTIFICATE_ARN
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: websecure
+api:
+  dashboard: true
