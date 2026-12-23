@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/117307991369/clusters/oncokb-prod/apps/cert-manager
+      targetRevision: HEAD
+      directory:
+        recurse: true
+      ref: k8s
+    # Chart comes from quay.io because connections to charts.jetstack.io are reset from this VPC.
+    - repoURL: quay.io/jetstack/charts
+      targetRevision: v1.22.0
+      chart: cert-manager
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $k8s/argocd/aws/117307991369/clusters/oncokb-prod/apps/cert-manager/values.yaml
+  destination:
+    namespace: cert-manager
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

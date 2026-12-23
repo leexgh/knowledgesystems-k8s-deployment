@@ -1,0 +1,68 @@
+image:
+  tag: v3.8.3
+providers:
+  kubernetesCRD:
+    enabled: true
+deployment:
+  replicas: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+nodeSelector:
+  workload: ingress
+tolerations:
+  - key: workload
+    operator: Equal
+    value: ingress
+    effect: NoSchedule
+
+accessLog:
+  enabled: true
+  format: json
+  fields:
+    defaultMode: keep
+    headers:
+      defaultMode: keep
+      names:
+        Authorization: redact
+        Cookie: redact
+        Set-Cookie: redact
+additionalArguments:
+  - "--serversTransport.forwardingTimeouts.dialTimeout=300s"
+  - "--serversTransport.forwardingTimeouts.responseHeaderTimeout=300s"
+  - "--serversTransport.forwardingTimeouts.idleConnTimeout=300s"
+ports:
+  web:
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    # Node IPs (100.64.0.0/16) are included because externalTrafficPolicy: Cluster SNATs load balancer traffic.
+    forwardedHeaders:
+      trustedIPs: &trustedIPs
+        - "10.20.1.0/24"
+        - "100.64.0.0/16"
+    proxyProtocol:
+      trustedIPs: *trustedIPs
+  websecure:
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    forwardedHeaders:
+      trustedIPs: *trustedIPs
+    proxyProtocol:
+      trustedIPs: *trustedIPs
+
+service:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    # The 10.20.1.x subnets. The 100.64.x subnets are not routable from the MSK network.
+    service.beta.kubernetes.io/aws-load-balancer-subnets: subnet-0fcf3a976c463764d,subnet-035efef81a35ecd01,subnet-0fd8f4c43212ce408,subnet-00bf95c7730bfdd5d
+    service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+api:
+  dashboard: true
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All

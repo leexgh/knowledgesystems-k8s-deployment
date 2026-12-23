@@ -1,0 +1,56 @@
+# One certificate and route per host, so a host that can't be validated doesn't block the other.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-public-cert
+spec:
+  secretName: oncokb-public-cert-secret
+  dnsNames:
+    - www.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-transcript-cert
+spec:
+  secretName: oncokb-transcript-cert-secret
+  dnsNames:
+    - transcript.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-public
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`www.oncokb.org`)
+      services:
+        - name: oncokb-public
+          port: 9095
+  tls:
+    secretName: oncokb-public-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-transcript
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`transcript.oncokb.org`)
+      services:
+        - name: oncokb-transcript
+          port: 9090
+  tls:
+    secretName: oncokb-transcript-cert-secret

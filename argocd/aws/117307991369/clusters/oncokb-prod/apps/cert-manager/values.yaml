@@ -1,0 +1,18 @@
+crds:
+  enabled: true
+nodeSelector: &nodeSelector
+  workload: ingress
+tolerations: &tolerations
+  - key: workload
+    operator: Equal
+    value: ingress
+    effect: NoSchedule
+webhook:
+  nodeSelector: *nodeSelector
+  tolerations: *tolerations
+cainjector:
+  nodeSelector: *nodeSelector
+  tolerations: *tolerations
+startupapicheck:
+  nodeSelector: *nodeSelector
+  tolerations: *tolerations
