@@ -1,0 +1,17 @@
+# Parent app-of-apps. Bootstrap a new cluster by applying this file once with kubectl.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/525746261705/clusters/oncokb-internal/apps/argocd
+      targetRevision: HEAD
+      directory:
+        recurse: true
+  destination:
+    namespace: argocd
+    server: https://kubernetes.default.svc
