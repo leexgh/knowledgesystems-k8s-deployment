@@ -11,6 +11,16 @@ locals {
         (var.LABEL_KEY) = "lg-general"
       }
     }
+    addons = {
+      instance_types = ["m7i.large"]
+      ami_type       = "BOTTLEROCKET_x86_64"
+      desired_size   = 1
+      max_size       = 1
+      min_size       = 1
+      labels = {
+        (var.LABEL_KEY) = "addons"
+      }
+    }
     legacy-apps = {
       instance_types = ["t3.medium"]
       ami_type       = "BOTTLEROCKET_x86_64"
@@ -66,6 +76,7 @@ module "eks_cluster" {
   # EKS Managed Node Groups
   eks_managed_node_groups = {
     for name, config in local.node_groups : name => merge(config, {
+      cluster_version=try(config.version, var.NODEGROUP_VER)
       tags = merge(
         try(config.tags, var.AWS_DEFAULT_TAGS),
         {

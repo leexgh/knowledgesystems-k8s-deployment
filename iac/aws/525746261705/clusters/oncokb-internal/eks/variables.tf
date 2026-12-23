@@ -33,6 +33,12 @@ variable "CLUSTER_VER" {
   default     = "1.38"
 }
 
+variable "NODEGROUP_VER" {
+  description = "Kubernetes version of the cluster"
+  type        = string
+  default     = "1.38"
+}
+
 variable "CLUSTER_ENV" {
   description = "Environment value for the cluster [prod | dev]"
   type        = string
@@ -48,13 +54,13 @@ variable "VPC_ID" {
 variable "CONTROL_PLANE_SUBNET_IDS" {
   description = "A list of subnet IDs where the EKS cluster control plane (ENIs) will be provisioned"
   type        = list(string)
-  default     = ["subnet-a7cc7893-protected-us-east-1a", "subnet-a7cc7893-protected-us-east-1b", "subnet-a7cc7893-protected-us-east-1d", "subnet-a7cc7893-protected-us-east-1f"]
+  default     = ["subnet-04db8bccf989c0bb6", "subnet-0f5e2703f3294e474", "subnet-0dfcbcefea85008ff", "subnet-0b8e32599dd2a2791"]
 }
 
 variable "SUBNET_IDS" {
   description = "A list of subnet IDs where the nodes/node groups will be provisioned"
   type        = list(string)
-  default     = ["subnet-a7cc7893-protected-us-east-1a", "subnet-a7cc7893-protected-us-east-1b", "subnet-a7cc7893-protected-us-east-1d", "subnet-a7cc7893-protected-us-east-1f"]
+  default     = ["subnet-04db8bccf989c0bb6", "subnet-0f5e2703f3294e474", "subnet-0dfcbcefea85008ff", "subnet-0b8e32599dd2a2791"]
 }
 
 variable "API_PUBLIC" {
