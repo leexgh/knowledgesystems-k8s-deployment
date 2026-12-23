@@ -36,7 +36,7 @@ variable "SUBNET_IDS" {
 variable "ALLOWED_IPV4_CIDRS" {
   description = "IPv4 CIDRs allowed to reach MySQL. Empty means the VPC CIDR."
   type        = list(string)
-  default     = []
+  default     = ["0.0.0.0/0"]
 }
 
 variable "DB_INSTANCE_IDENTIFIER" {
