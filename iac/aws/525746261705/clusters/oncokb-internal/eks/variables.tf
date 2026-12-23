@@ -30,13 +30,13 @@ variable "CLUSTER_NAME" {
 variable "CLUSTER_VER" {
   description = "Kubernetes version of the cluster"
   type        = string
-  default     = "1.38"
+  default     = "1.37"
 }
 
 variable "NODEGROUP_VER" {
   description = "Kubernetes version of the cluster"
   type        = string
-  default     = "1.38"
+  default     = "1.37"
 }
 
 variable "CLUSTER_ENV" {
@@ -48,7 +48,7 @@ variable "CLUSTER_ENV" {
 variable "VPC_ID" {
   description = "VPC id for the cluster"
   type        = string
-  default     = "	vpc-03513b0adc7306bb8"
+  default     = "vpc-03513b0adc7306bb8"
 }
 
 variable "CONTROL_PLANE_SUBNET_IDS" {

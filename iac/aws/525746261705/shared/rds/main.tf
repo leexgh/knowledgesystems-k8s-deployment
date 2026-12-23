@@ -71,6 +71,7 @@ resource "aws_db_parameter_group" "oncokb_internal_db" {
 
 resource "aws_db_instance" "oncokb_internal_db" {
   identifier           = var.DB_INSTANCE_IDENTIFIER
+  snapshot_identifier  = var.SNAPSHOT_IDENTIFIER
   db_name              = var.DB_NAME
   engine               = var.DB_ENGINE
   engine_version       = var.DB_ENGINE_VERSION
