@@ -7,6 +7,9 @@ locals {
       desired_size   = 1
       max_size       = 1
       min_size       = 1
+      labels = {
+        (var.LABEL_KEY) = "addons"
+      }
     }
     ingress = {
       instance_types = ["t3.medium"]
@@ -252,7 +255,8 @@ locals {
 }
 
 module "eks_cluster" {
-  source       = "git::https://github.com/MSK-Staging/terraform-aws-hyc-eks.git?ref=5.0.0"
+  source       = "app.terraform.io/mskcc/hyc-eks/aws"
+  version      = "5.0.0"
   cluster_name = var.CLUSTER_NAME
 
   # General EKS Config
@@ -304,3 +308,31 @@ module "eks_cluster" {
 #   cluster_oidc_provider_arn = module.eks_cluster.oidc_provider
 #   cluster_name              = basename(module.eks_cluster.cluster_arn)
 # }
+
+resource "helm_release" "argocd" {
+  namespace        = "argocd"
+  create_namespace = true
+  name             = "argocd"
+  repository       = "https://argoproj.github.io/argo-helm"
+  chart            = "argo-cd"
+  version          = "10.20.13"
+
+  values = [
+    yamlencode({
+      global = {
+        nodeSelector = {
+          (var.LABEL_KEY) = "addons"
+        }
+      }
+      configs = {
+        params = {
+          # TLS terminates at the load balancer in front of Traefik.
+          "server.insecure" = true
+        }
+      }
+    })
+  ]
+
+  # Provider references only wait for the control plane; pods also need the node groups.
+  depends_on = [module.eks_cluster]
+}
