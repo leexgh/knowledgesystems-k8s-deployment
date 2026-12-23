@@ -17,7 +17,7 @@ locals {
       desired_size   = 2
       max_size       = 2
       min_size       = 2
-      subnet_ids     = ["subnet-0b8e32599dd2a2791", "subnet-04db8bccf989c0bb6", "subnet-0dfcbcefea85008ff", "subnet-0f5e2703f3294e474"]
+      # subnet_ids     = ["subnet-0b8e32599dd2a2791", "subnet-04db8bccf989c0bb6", "subnet-0dfcbcefea85008ff", "subnet-0f5e2703f3294e474"]
       labels = {
         (var.LABEL_KEY) = "traefik"
       }
