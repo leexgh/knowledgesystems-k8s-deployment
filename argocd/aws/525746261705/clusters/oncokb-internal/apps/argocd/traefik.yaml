@@ -12,9 +12,10 @@ spec:
       directory:
         recurse: true
       ref: k8s
-    - repoURL: https://traefik.github.io/charts
-      targetRevision: 39.0.0
-      chart: traefik
+    # Chart comes from GitHub because connections to traefik.github.io are reset from this VPC.
+    - repoURL: https://github.com/traefik/traefik-helm-chart.git
+      targetRevision: v39.0.0
+      path: traefik
       helm:
         releaseName: traefik
         valueFiles:
