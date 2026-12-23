@@ -35,10 +35,10 @@ ports:
         idleTimeout: 300s
     forwardedHeaders:
       trustedIPs:
-        - "10.20.0.128/26" # Primary IPv4 CIDR of the cluster VPC
+        - "10.20.0.0/24" # Primary IPv4 CIDR of the cluster VPC
     proxyProtocol:
       trustedIPs:
-        - "10.20.0.128/26"
+        - "10.20.0.0/24"
   websecure:
     # The load balancer terminates TLS with the ACM certificate, so this entrypoint receives plain HTTP.
     http:
@@ -49,16 +49,17 @@ ports:
         idleTimeout: 300s
     forwardedHeaders:
       trustedIPs:
-        - "10.20.0.128/26"
+        - "10.20.0.0/24"
     proxyProtocol:
       trustedIPs:
-        - "10.20.0.128/26"
+        - "10.20.0.0/24"
 service:
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    # The 10.20.0.x subnets. The 100.64.x subnets are not routable from the MSK network.
+    service.beta.kubernetes.io/aws-load-balancer-subnets: subnet-0b8e32599dd2a2791,subnet-0dfcbcefea85008ff,subnet-0f5e2703f3294e474,subnet-04db8bccf989c0bb6
     service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
     service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
-    # TODO: ARN of an ACM certificate in account 525746261705 covering *.oncokb.aws.mskcc.org
     service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:us-east-1:525746261705:certificate/861ba185-10da-49c9-8084-b0dfef7f688f
     service.beta.kubernetes.io/aws-load-balancer-ssl-ports: websecure
 api:
