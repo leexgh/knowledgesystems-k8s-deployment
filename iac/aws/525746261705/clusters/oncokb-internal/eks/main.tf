@@ -53,7 +53,7 @@ locals {
 }
 
 module "eks_cluster" {
-  source       = "git::https://github.com/MSK-Staging/terraform-aws-hyc-eks.git"
+  source       = "app.terraform.io/mskcc/hyc-eks/aws"
   cluster_name = var.CLUSTER_NAME
 
   # General EKS Config
