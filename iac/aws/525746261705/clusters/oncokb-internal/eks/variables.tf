@@ -54,13 +54,13 @@ variable "VPC_ID" {
 variable "CONTROL_PLANE_SUBNET_IDS" {
   description = "A list of subnet IDs where the EKS cluster control plane (ENIs) will be provisioned"
   type        = list(string)
-  default     = ["subnet-04db8bccf989c0bb6", "subnet-0f5e2703f3294e474", "subnet-0dfcbcefea85008ff", "subnet-0b8e32599dd2a2791"]
+  default     = ["subnet-0b8e32599dd2a2791", "subnet-04db8bccf989c0bb6", "subnet-0dfcbcefea85008ff", "subnet-0f5e2703f3294e474", "subnet-036108f77d9c1a6e2", "subnet-01969a0bf8ddd3fde", "subnet-069ec4c96a589ca53", "subnet-0cecf4888c3687dc9"]
 }
 
 variable "SUBNET_IDS" {
   description = "A list of subnet IDs where the nodes/node groups will be provisioned"
   type        = list(string)
-  default     = ["subnet-04db8bccf989c0bb6", "subnet-0f5e2703f3294e474", "subnet-0dfcbcefea85008ff", "subnet-0b8e32599dd2a2791"]
+  default     = ["subnet-0b8e32599dd2a2791", "subnet-04db8bccf989c0bb6", "subnet-0dfcbcefea85008ff", "subnet-0f5e2703f3294e474", "subnet-036108f77d9c1a6e2", "subnet-01969a0bf8ddd3fde", "subnet-069ec4c96a589ca53", "subnet-0cecf4888c3687dc9"]
 }
 
 variable "API_PUBLIC" {
@@ -69,10 +69,22 @@ variable "API_PUBLIC" {
   default     = true
 }
 
+variable "API_PUBLIC_CIDRS" {
+  description = "CIDR blocks allowed to reach the public api endpoint"
+  type        = list(string)
+  default = [
+    "140.163.0.0/16",
+    "165.1.206.213/32",
+    "208.127.183.254/32",
+    "3.228.55.42/32",
+    "3.95.89.103/32",
+  ]
+}
+
 variable "API_PRIVATE" {
   description = "Enable/Disable private api endpoint for the cluster"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "LABEL_KEY" {

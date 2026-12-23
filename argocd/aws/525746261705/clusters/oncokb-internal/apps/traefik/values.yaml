@@ -9,16 +9,8 @@ podDisruptionBudget:
   enabled: true
   minAvailable: 1
 nodeSelector:
-  workload: lg-general
-affinity:
-  podAntiAffinity:
-    preferredDuringSchedulingIgnoredDuringExecution:
-      - weight: 100
-        podAffinityTerm:
-          topologyKey: kubernetes.io/hostname
-          labelSelector:
-            matchLabels:
-              app.kubernetes.io/name: traefik
+  workload: traefik
+
 logs:
   access:
     enabled: true
@@ -43,10 +35,10 @@ ports:
         idleTimeout: 300s
     forwardedHeaders:
       trustedIPs:
-        - "10.20.0.0/24" # Primary IPv4 CIDR of the cluster VPC
+        - "10.20.0.128/26" # Primary IPv4 CIDR of the cluster VPC
     proxyProtocol:
       trustedIPs:
-        - "10.20.0.0/24"
+        - "10.20.0.128/26"
   websecure:
     # The load balancer terminates TLS with the ACM certificate, so this entrypoint receives plain HTTP.
     http:
@@ -57,17 +49,22 @@ ports:
         idleTimeout: 300s
     forwardedHeaders:
       trustedIPs:
-        - "10.20.0.0/24"
+        - "10.20.0.128/26"
     proxyProtocol:
       trustedIPs:
-        - "10.20.0.0/24"
+        - "10.20.0.128/26"
 service:
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-internal: "true"
     service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
     service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
     # TODO: ARN of an ACM certificate in account 525746261705 covering *.oncokb.aws.mskcc.org
-    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: REPLACE_WITH_ACM_CERTIFICATE_ARN
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:us-east-1:525746261705:certificate/861ba185-10da-49c9-8084-b0dfef7f688f
     service.beta.kubernetes.io/aws-load-balancer-ssl-ports: websecure
 api:
   dashboard: true
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All

@@ -271,8 +271,9 @@ module "eks_cluster" {
   create_cloudwatch_log_group = false
 
   # API Controls
-  cluster_endpoint_public_access  = var.API_PUBLIC
-  cluster_endpoint_private_access = var.API_PRIVATE
+  cluster_endpoint_public_access       = var.API_PUBLIC
+  cluster_endpoint_public_access_cidrs = var.API_PUBLIC_CIDRS
+  cluster_endpoint_private_access      = var.API_PRIVATE
 
   # Addon config
   hyc_addon_configs = var.ADDON_CONFIG
