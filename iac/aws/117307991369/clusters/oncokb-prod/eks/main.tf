@@ -121,6 +121,52 @@ locals {
         cdsi-owner = "luc2@mskcc.org"
       }
     }
+    genome-nexus = {
+      instance_types = ["r7g.xlarge"]
+      ami_type       = "BOTTLEROCKET_ARM_64"
+      desired_size   = 2
+      max_size       = 2
+      min_size       = 2
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "genome-nexus"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "genome-nexus"
+      }
+      tags = {
+        cdsi-app   = "genome-nexus"
+        cdsi-team  = "oncokb"
+        cdsi-owner = "luc2@mskcc.org"
+      }
+    }
+    gn-db-lg = {
+      instance_types = ["r7g.large"]
+      ami_type       = "BOTTLEROCKET_ARM_64"
+      desired_size   = 1
+      max_size       = 1
+      min_size       = 1
+      # us-east-1b, the availability zone of the MongoDB EBS volumes
+      subnet_ids = ["subnet-01658f9b36723aa20"]
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "gn-db-lg"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "gn-db-lg"
+      }
+      tags = {
+        cdsi-app   = "genome-nexus"
+        cdsi-team  = "oncokb"
+        cdsi-owner = "luc2@mskcc.org"
+      }
+    }
     # airflow = {
     #   instance_types = ["t4g.large"]
     #   ami_type       = "BOTTLEROCKET_ARM_64"
