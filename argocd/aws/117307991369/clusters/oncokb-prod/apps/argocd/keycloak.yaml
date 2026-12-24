@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      targetRevision: HEAD
+      ref: k8s-repo
+    # Chart comes from the GitHub repository because connections to github.io chart repositories can be reset from this VPC.
+    - repoURL: https://github.com/codecentric/helm-charts.git
+      targetRevision: keycloakx-7.1.11
+      path: charts/keycloakx
+      helm:
+        releaseName: keycloak-v2
+        valueFiles:
+          - $k8s-repo/argocd/aws/117307991369/clusters/oncokb-prod/apps/keycloak/values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc

@@ -1,4 +1,4 @@
-# One certificate and route per host, so a host that can't be validated doesn't block the other.
+# One certificate and route per host, so a host that can't be validated doesn't block the others.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -19,6 +19,18 @@ spec:
   secretName: oncokb-transcript-cert-secret
   dnsNames:
     - transcript.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-keycloak-cert
+spec:
+  secretName: oncokb-keycloak-cert-secret
+  dnsNames:
+    - keycloak.oncokb.org
   issuerRef:
     name: letsencrypt
     kind: ClusterIssuer
@@ -54,3 +66,19 @@ spec:
           port: 9090
   tls:
     secretName: oncokb-transcript-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-keycloak
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`keycloak.oncokb.org`)
+      services:
+        - name: keycloak-v2-http
+          port: 80
+  tls:
+    secretName: oncokb-keycloak-cert-secret
