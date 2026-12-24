@@ -156,3 +156,15 @@ variable "DATA_VOL_CONFIG" {
     }
   }
 }
+
+variable "GITHUB_ORG_URL" {
+  description = "URL of the GitHub organization whose repositories Argo CD reads using the GitHub App"
+  type        = string
+  default     = "https://github.com/knowledgesystems"
+}
+
+variable "GITHUB_DEPLOYMENT_REPO" {
+  description = "Name of the repository in GITHUB_ORG_URL that holds the Argo CD app-of-apps"
+  type        = string
+  default     = "knowledgesystems-k8s-deployment"
+}
