@@ -24,7 +24,7 @@ resource "helm_release" "argocd" {
       }
       configs = {
         params = {
-          # TLS terminates at the load balancer in front of Traefik.
+          # TLS terminates at Traefik, which forwards plain HTTP to this server.
           "server.insecure" = true
         }
         # Applies to every repository under this URL that the GitHub App can read.
