@@ -35,6 +35,18 @@ spec:
     name: letsencrypt
     kind: ClusterIssuer
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-sop-cert
+spec:
+  secretName: oncokb-sop-cert-secret
+  dnsNames:
+    - sop.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -66,6 +78,22 @@ spec:
           port: 9090
   tls:
     secretName: oncokb-transcript-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-sop
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`sop.oncokb.org`)
+      services:
+        - name: oncokb-transcript
+          port: 9090
+  tls:
+    secretName: oncokb-sop-cert-secret
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
