@@ -1,0 +1,70 @@
+image:
+  tag: v3.8.3
+deployment:
+  replicas: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+nodeSelector:
+  workload: ingress
+tolerations:
+  - key: workload
+    operator: Equal
+    value: ingress
+    effect: NoSchedule
+topologySpreadConstraints:
+  - labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: '{{ template "traefik.name" . }}'
+    matchLabelKeys:
+      - pod-template-hash
+    maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+    nodeTaintsPolicy: Honor
+accessLog:
+  enabled: true
+  format: json
+  fields:
+    headers:
+      names:
+        User-Agent: keep
+        Referer: keep
+        X-Forwarded-For: keep
+ports:
+  web:
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    # Node IPs (100.64.0.0/16) are included because externalTrafficPolicy: Cluster SNATs load balancer traffic.
+    forwardedHeaders:
+      trustedIPs: &trustedIPs
+        - "10.20.2.0/24"
+        - "100.64.0.0/16"
+    proxyProtocol:
+      trustedIPs: *trustedIPs
+  websecure:
+    # The load balancer terminates TLS with the ACM certificate, so this entrypoint receives plain HTTP.
+    http:
+      tls:
+        enabled: false
+    transport:
+      respondingTimeouts:
+        idleTimeout: 300s
+    forwardedHeaders:
+      trustedIPs: *trustedIPs
+    proxyProtocol:
+      trustedIPs: *trustedIPs
+
+service:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    # The 10.20.2.x subnets. The 100.64.x subnets are not routable from the MSK network.
+    service.beta.kubernetes.io/aws-load-balancer-subnets: subnet-0d88befce89791374,subnet-038030318e14c493d,subnet-0a843295daad5017e,subnet-0cc165d2506e44830
+    service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:us-east-1:961584769608:certificate/REPLACE_ME
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: websecure
+    service.beta.kubernetes.io/aws-load-balancer-connection-draining-enabled: "true"
+    service.beta.kubernetes.io/aws-load-balancer-connection-draining-timeout: "60"

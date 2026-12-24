@@ -11,6 +11,23 @@ locals {
         (var.LABEL_KEY) = "addons"
       }
     }
+    ingress = {
+      instance_types = ["t3.small"]
+      ami_type       = "BOTTLEROCKET_x86_64"
+      desired_size   = 2
+      min_size       = 2
+      max_size       = 3
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "ingress"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "ingress"
+      }
+    }
   }
 }
 

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/961584769608/clusters/cbioportal-internal/apps/traefik
+      targetRevision: HEAD
+      directory:
+        recurse: true
+      ref: k8s
+    - repoURL: https://github.com/traefik/traefik-helm-chart.git
+      targetRevision: v43.4.0
+      path: traefik
+      helm:
+        releaseName: traefik
+        valueFiles:
+          - $k8s/argocd/aws/961584769608/clusters/cbioportal-internal/apps/traefik/values.yaml
+  destination:
+    namespace: traefik
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
