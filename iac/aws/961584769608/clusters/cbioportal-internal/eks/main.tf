@@ -61,6 +61,15 @@ module "eks_cluster" {
   }
 }
 
+# Ephemeral, so the key is never written to Terraform state.
+ephemeral "aws_secretsmanager_secret_version" "argocd_github_app" {
+  secret_id = data.terraform_remote_state.secretsmanager.outputs.argocd_github_app_secret_name
+}
+
+locals {
+  argocd_github_app = jsondecode(ephemeral.aws_secretsmanager_secret_version.argocd_github_app.secret_string)
+}
+
 resource "helm_release" "argocd" {
   namespace        = "argocd"
   create_namespace = true
@@ -81,9 +90,30 @@ resource "helm_release" "argocd" {
           # TLS terminates at the load balancer in front of Traefik.
           "server.insecure" = true
         }
+        # Applies to every repository under this URL that the GitHub App can read.
+        credentialTemplates = {
+          github-app = {
+            type = "git"
+            url  = "https://github.com/knowledgesystems"
+          }
+        }
       }
     })
   ]
+
+  set_wo = [
+    for chart_key, secret_key in {
+      githubAppID             = "appID"
+      githubAppInstallationID = "installationID"
+      githubAppPrivateKey     = "privateKey"
+      } : {
+      name  = "configs.credentialTemplates.github-app.${chart_key}"
+      value = local.argocd_github_app[secret_key]
+      type  = "string"
+    }
+  ]
+  # Terraform can't detect changes to the secret. Increment this after rotating the key.
+  set_wo_revision = 1
 
   # Provider references only wait for the control plane; pods also need the node groups.
   depends_on = [module.eks_cluster]
