@@ -90,8 +90,8 @@ spec:
     - kind: Rule
       match: Host(`sop.oncokb.org`)
       services:
-        - name: oncokb-transcript
-          port: 9090
+        - name: oncokb-sop
+          port: 4321
   tls:
     secretName: oncokb-sop-cert-secret
 ---
