@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/961584769608/clusters/cbioportal-internal/apps/keycloak
+      targetRevision: HEAD
+      directory:
+        recurse: true
+      ref: k8s-repo
+    - repoURL: https://github.com/codecentric/helm-charts.git
+      targetRevision: keycloakx-7.4.1
+      path: charts/keycloakx
+      helm:
+        releaseName: keycloak
+        valueFiles:
+          - $k8s-repo/argocd/aws/961584769608/clusters/cbioportal-internal/apps/keycloak/values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc

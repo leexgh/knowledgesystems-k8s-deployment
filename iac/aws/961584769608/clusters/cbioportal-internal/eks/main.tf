@@ -45,6 +45,23 @@ locals {
         (var.LABEL_KEY) = "redis"
       }
     }
+    keycloak = {
+      instance_types = ["t4g.medium"]
+      ami_type       = "BOTTLEROCKET_ARM_64"
+      desired_size   = 1
+      min_size       = 1
+      max_size       = 1
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "keycloak"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "keycloak"
+      }
+    }
   }
 }
 
@@ -102,6 +119,16 @@ module "iam" {
 }
 
 module "secretsmanager" {
-  source       = "../secretsmanager"
-  CLUSTER_NAME = module.eks_cluster.cluster_name
+  source           = "../secretsmanager"
+  CLUSTER_NAME     = module.eks_cluster.cluster_name
+  KEYCLOAK_DB_HOST = data.terraform_remote_state.rds.outputs.keycloak_db_address
+}
+
+resource "aws_vpc_security_group_ingress_rule" "keycloak_db_from_nodes" {
+  security_group_id            = data.terraform_remote_state.rds.outputs.keycloak_db_security_group_id
+  description                  = "MySQL from the ${module.eks_cluster.cluster_name} nodes"
+  referenced_security_group_id = module.eks_cluster.node_security_group_id
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
 }

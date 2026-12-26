@@ -1,0 +1,54 @@
+fullnameOverride: keycloak
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: 26.8.4
+args:
+  - start
+proxy:
+  mode: xforwarded
+http:
+  relativePath: /auth
+database:
+  vendor: mysql
+  database: keycloak
+extraEnv: |
+  - name: KC_HOSTNAME
+    value: https://keycloak.cbioportal.mskcc.org/auth
+  - name: KC_DB_URL_HOST
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-db-creds
+        key: host
+  - name: KC_DB_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-db-creds
+        key: username
+  - name: KC_DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-db-creds
+        key: password
+extraInitContainers: |
+  - name: theme-provider
+    image: cbioportal/keycloak:cbioportal-keycloak-custom-themes-v3.0
+    imagePullPolicy: IfNotPresent
+    command: ["/bin/sh", "-c"]
+    args:
+      - cp -R /themes/* /keycloak-themes
+    volumeMounts:
+      - name: themes
+        mountPath: /keycloak-themes
+extraVolumeMounts: |
+  - name: themes
+    mountPath: /opt/keycloak/themes
+extraVolumes: |
+  - name: themes
+    emptyDir: {}
+nodeSelector:
+  workload: keycloak
+tolerations:
+  - key: workload
+    operator: Equal
+    value: keycloak
+    effect: NoSchedule

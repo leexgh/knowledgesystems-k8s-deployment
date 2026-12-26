@@ -25,3 +25,33 @@ resource "aws_secretsmanager_secret_version" "msk_cbioportal_redis_creds" {
   })
   secret_string_wo_version = 1
 }
+
+resource "aws_secretsmanager_secret" "keycloak_db_creds" {
+  name                    = "user-keycloak-db-creds"
+  description             = "Host, username and password Keycloak uses to connect to its database."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+ephemeral "random_password" "keycloak_db" {
+  length  = 40
+  special = false
+}
+
+resource "aws_secretsmanager_secret_version" "keycloak_db_creds" {
+  secret_id = aws_secretsmanager_secret.keycloak_db_creds.id
+  secret_string_wo = jsonencode({
+    host     = var.KEYCLOAK_DB_HOST
+    username = "keycloak"
+    password = ephemeral.random_password.keycloak_db.result
+  })
+  # An increase also generates a new password, which then has to be set in MySQL.
+  secret_string_wo_version = 3
+}

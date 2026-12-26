@@ -1,0 +1,29 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-db-creds
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: keycloak-db-creds
+  data:
+    - secretKey: host
+      remoteRef:
+        key: user-keycloak-db-creds
+        property: host
+    - secretKey: username
+      remoteRef:
+        key: user-keycloak-db-creds
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: user-keycloak-db-creds
+        property: password
