@@ -100,3 +100,8 @@ module "iam" {
   CLUSTER_NAME = module.eks_cluster.cluster_name
   AWS_REGION   = var.AWS_REGION
 }
+
+module "secretsmanager" {
+  source       = "../secretsmanager"
+  CLUSTER_NAME = module.eks_cluster.cluster_name
+}
