@@ -49,3 +49,30 @@ spec:
     automated:
       prune: true
       selfHeal: true
+---
+# Both Redis releases read this Secret, so it has its own Application.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: msk-cbioportal-redis-creds
+  namespace: argocd
+  annotations:
+    # Ignores the defaults that the ExternalSecret CRD fills in.
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+    path: argocd/aws/961584769608/clusters/cbioportal-internal/apps/redis
+    targetRevision: HEAD
+    directory:
+      include: external-secret.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
