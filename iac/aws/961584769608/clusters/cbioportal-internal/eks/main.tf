@@ -48,9 +48,9 @@ locals {
     keycloak = {
       instance_types = ["t4g.medium"]
       ami_type       = "BOTTLEROCKET_ARM_64"
-      desired_size   = 1
-      min_size       = 1
-      max_size       = 1
+      desired_size   = 2
+      min_size       = 2
+      max_size       = 3
       taints = {
         dedicated = {
           key    = var.TAINT_KEY

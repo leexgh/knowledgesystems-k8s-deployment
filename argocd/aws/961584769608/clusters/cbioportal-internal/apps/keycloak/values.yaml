@@ -1,4 +1,8 @@
 fullnameOverride: keycloak
+replicas: 2
+podDisruptionBudget:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
 image:
   repository: quay.io/keycloak/keycloak
   tag: 26.8.4
