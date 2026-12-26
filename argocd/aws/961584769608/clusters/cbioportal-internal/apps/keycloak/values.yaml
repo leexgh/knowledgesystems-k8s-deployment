@@ -33,6 +33,10 @@ extraEnv: |
       secretKeyRef:
         name: keycloak-db-creds
         key: password
+  - name: KC_DB_TLS_MODE
+    value: verify-server
+  - name: KC_TRUSTSTORE_PATHS
+    value: /opt/keycloak/rds-ca/us-east-1-bundle.pem
 extraInitContainers: |
   - name: theme-provider
     image: cbioportal/keycloak:cbioportal-keycloak-custom-themes-v3.0
@@ -46,9 +50,15 @@ extraInitContainers: |
 extraVolumeMounts: |
   - name: themes
     mountPath: /opt/keycloak/themes
+  - name: rds-ca
+    mountPath: /opt/keycloak/rds-ca
+    readOnly: true
 extraVolumes: |
   - name: themes
     emptyDir: {}
+  - name: rds-ca
+    configMap:
+      name: keycloak-rds-ca
 nodeSelector:
   workload: keycloak
 tolerations:
