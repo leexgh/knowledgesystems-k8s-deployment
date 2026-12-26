@@ -50,7 +50,7 @@ resource "helm_release" "argocd" {
     }
   ]
   # Terraform can't detect changes to the secret. Increment this after rotating the key.
-  set_wo_revision = 1
+  set_wo_revision = var.ARGOCD_GITHUB_APP_VERSION
 
   # Provider references only wait for the control plane; pods also need the node groups.
   depends_on = [module.eks_cluster]

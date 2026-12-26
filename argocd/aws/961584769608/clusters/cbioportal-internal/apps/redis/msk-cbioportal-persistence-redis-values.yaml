@@ -1,0 +1,22 @@
+architecture: replication
+# Total pods: one master plus 3 replicas.
+replicaCount: 4
+auth:
+  existingSecret: msk-cbioportal-redis-creds
+  existingSecretPasswordKey: persistence-password
+persistence:
+  enabled: false
+nodeSelector:
+  workload: redis
+tolerations:
+  - key: workload
+    operator: Equal
+    value: redis
+    effect: NoSchedule
+topologySpreadConstraints:
+  - labelSelector:
+      matchLabels:
+        app.kubernetes.io/instance: msk-cbioportal-persistence-redis
+    maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway

@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: msk-cbioportal-session-redis
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      targetRevision: HEAD
+      ref: k8s
+    - repoURL: registry-1.docker.io/cloudpirates
+      chart: redis
+      targetRevision: 0.42.11
+      helm:
+        releaseName: msk-cbioportal-session-redis
+        valueFiles:
+          - $k8s/argocd/aws/961584769608/clusters/cbioportal-internal/apps/redis/msk-cbioportal-session-redis-values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: msk-cbioportal-persistence-redis
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      targetRevision: HEAD
+      ref: k8s
+    - repoURL: registry-1.docker.io/cloudpirates
+      chart: redis
+      targetRevision: 0.42.11
+      helm:
+        releaseName: msk-cbioportal-persistence-redis
+        valueFiles:
+          - $k8s/argocd/aws/961584769608/clusters/cbioportal-internal/apps/redis/msk-cbioportal-persistence-redis-values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

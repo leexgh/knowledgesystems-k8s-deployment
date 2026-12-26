@@ -168,3 +168,9 @@ variable "GITHUB_DEPLOYMENT_REPO" {
   type        = string
   default     = "knowledgesystems-k8s-deployment"
 }
+
+variable "ARGOCD_GITHUB_APP_VERSION" {
+  description = "Version number to update when github app secrets change."
+  type        = number
+  default     = 2
+}
