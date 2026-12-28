@@ -8,7 +8,7 @@ spec:
     - websecure
   routes:
     - kind: Rule
-      match: Host(`keycloak.cbioportal.aws.mskcc.org`)
+      match: Host(`keycloak.cbioportal.mskcc.org`)
       services:
         - name: keycloak-http
           port: 80
