@@ -17,7 +17,7 @@ database:
   database: keycloak
 extraEnv: |
   - name: KC_HOSTNAME
-    value: https://keycloak.cbioportal.mskcc.org/auth
+    value: https://keycloak.cbioportal.aws.mskcc.org/auth
   - name: KC_DB_URL_HOST
     valueFrom:
       secretKeyRef:
