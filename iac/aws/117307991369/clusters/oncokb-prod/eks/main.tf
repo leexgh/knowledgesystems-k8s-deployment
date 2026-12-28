@@ -343,17 +343,11 @@ module "eks_cluster" {
   }
 }
 
-# module "iam" {
-#   source = "../iam"
-#   # module.eks_cluster.cluster_oidc_provider doesn't exist on this module
-#   # version (4.0.0) — that name only appears (also incorrectly) in
-#   # 203403084713's eks/main.tf; oidc_provider is what 4.0.0 actually
-#   # exports (bare issuer hostname, matching what iam/'s trust-policy
-#   # condition key expects — see 666628074417's eks/main.tf for the same
-#   # correct usage).
-#   cluster_oidc_provider_arn = module.eks_cluster.oidc_provider
-#   cluster_name              = basename(module.eks_cluster.cluster_arn)
-# }
+module "iam" {
+  source       = "../iam"
+  CLUSTER_NAME = module.eks_cluster.cluster_name
+  AWS_REGION   = var.AWS_REGION
+}
 
 resource "helm_release" "argocd" {
   namespace        = "argocd"

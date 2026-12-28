@@ -1,0 +1,13 @@
+global:
+  nodeSelector:
+    workload: addons
+serviceAccount:
+  # Must match the EKS Pod Identity association in iac/aws/117307991369/clusters/oncokb-prod/iam/external-secrets.tf.
+  name: external-secrets
+rbac:
+  serviceAccountTokenCreate: false
+# Only ExternalSecrets that read from a store are used.
+processClusterExternalSecret: false
+processClusterGenerator: false
+processClusterPushSecret: false
+processPushSecret: false

@@ -1,0 +1,29 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-core-demo-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-core-demo-app
+  data:
+    - secretKey: APP_NAME
+      remoteRef:
+        key: user-oncokb-core-demo-app
+        property: APP_NAME
+    - secretKey: SENTRY_DSN
+      remoteRef:
+        key: user-oncokb-core-demo-app
+        property: SENTRY_DSN
+    - secretKey: ONCOKB_TRANSCRIPT_TOKEN
+      remoteRef:
+        key: user-oncokb-core-demo-app
+        property: ONCOKB_TRANSCRIPT_TOKEN
