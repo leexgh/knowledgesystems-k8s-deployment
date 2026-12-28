@@ -121,7 +121,7 @@ spec:
             - secretRef:
                 name: redis-cluster
             - secretRef:
-                name: oncokb-db-public-rds-2-oncokb-public
+                name: user-oncokb-public
           readinessProbe:
             httpGet:
               path: /

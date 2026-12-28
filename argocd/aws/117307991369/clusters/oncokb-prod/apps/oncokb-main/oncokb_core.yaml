@@ -42,7 +42,7 @@ spec:
             - secretRef:
                 name: redis-cluster
             - secretRef:
-                name: oncokb-db-public-rds-2-oncokb-user
+                name: user-oncokb-core
           volumeMounts:
             - mountPath: /config/
               name: log4j-properties

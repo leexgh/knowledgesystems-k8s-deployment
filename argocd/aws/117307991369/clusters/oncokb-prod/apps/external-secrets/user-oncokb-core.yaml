@@ -1,0 +1,39 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-core
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-core
+    template:
+      data:
+        DB_URL: "jdbc:mysql://{{ .host }}:{{ .port }}"
+        DB_HOST: "{{ .host }}"
+        DB_USERNAME: "{{ .username }}"
+        DB_PASSWORD: "{{ .password }}"
+  data:
+    - secretKey: host
+      remoteRef:
+        key: user-oncokb-core
+        property: host
+    - secretKey: port
+      remoteRef:
+        key: user-oncokb-core
+        property: port
+    - secretKey: username
+      remoteRef:
+        key: user-oncokb-core
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: user-oncokb-core
+        property: password
