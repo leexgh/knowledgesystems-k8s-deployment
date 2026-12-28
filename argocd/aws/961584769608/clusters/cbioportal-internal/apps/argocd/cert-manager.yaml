@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/961584769608/clusters/cbioportal-internal/apps/cert-manager
+      targetRevision: HEAD
+      directory:
+        recurse: true
+      ref: k8s
+    - repoURL: quay.io/jetstack/charts
+      chart: cert-manager
+      targetRevision: v1.22.0
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $k8s/argocd/aws/961584769608/clusters/cbioportal-internal/apps/cert-manager/values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

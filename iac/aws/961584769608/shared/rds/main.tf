@@ -30,10 +30,10 @@ resource "aws_db_parameter_group" "keycloak_db" {
 
 resource "aws_db_instance" "keycloak_db" {
   identifier           = var.DB_INSTANCE_IDENTIFIER
+  snapshot_identifier  = var.SNAPSHOT_IDENTIFIER
   engine               = "mysql"
   engine_version       = var.DB_ENGINE_VERSION
   instance_class       = var.DB_INSTANCE_CLASS
-  db_name              = var.DB_NAME
   username             = var.DB_MASTER_USERNAME
   password_wo          = var.DB_MASTER_PASSWORD
   password_wo_version  = var.DB_MASTER_PASSWORD_VERSION

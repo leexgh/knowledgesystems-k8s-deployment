@@ -49,9 +49,9 @@ resource "aws_secretsmanager_secret_version" "keycloak_db_creds" {
   secret_id = aws_secretsmanager_secret.keycloak_db_creds.id
   secret_string_wo = jsonencode({
     host     = var.KEYCLOAK_DB_HOST
-    username = "keycloak"
+    username = "keycloak_user"
     password = ephemeral.random_password.keycloak_db.result
   })
   # An increase also generates a new password, which then has to be set in MySQL.
-  secret_string_wo_version = 3
+  secret_string_wo_version = 4
 }

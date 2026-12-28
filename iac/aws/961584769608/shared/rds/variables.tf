@@ -33,10 +33,10 @@ variable "SUBNET_IDS" {
   default     = ["subnet-0be2c140b82ed6856", "subnet-038e191c3e2a0047a", "subnet-0c565db337203fdbf", "subnet-0f07bd7df8ea25321"]
 }
 
-variable "DB_NAME" {
-  description = "Database created inside the instance. A change replaces the instance."
+variable "SNAPSHOT_IDENTIFIER" {
+  description = "ARN of a DB snapshot to restore from when creating the instance. Changing it to another snapshot replaces the instance."
   type        = string
-  default     = "keycloak"
+  default     = null
 }
 
 variable "DB_MASTER_USERNAME" {
