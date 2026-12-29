@@ -1,0 +1,32 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cbioportal-session-service-mongodb-creds
+  namespace: default
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: cbioportal-session-service-mongodb-creds
+  data:
+    - secretKey: mongodb-root-password
+      remoteRef:
+        key: user-cbioportal-session-service-mongodb-creds
+        property: mongodb-root-password
+    - secretKey: username
+      remoteRef:
+        key: user-cbioportal-session-service-mongodb-creds
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: user-cbioportal-session-service-mongodb-creds
+        property: password
+    - secretKey: database
+      remoteRef:
+        key: user-cbioportal-session-service-mongodb-creds
+        property: database

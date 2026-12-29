@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cbioportal-session-service
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/knowledgesystems/knowledgesystems-k8s-deployment
+      path: argocd/aws/961584769608/clusters/cbioportal-internal/apps/cbioportal-session-service
+      targetRevision: HEAD
+      ref: k8s
+    - repoURL: registry-1.docker.io/cloudpirates
+      chart: mongodb
+      targetRevision: 0.20.7
+      helm:
+        releaseName: cbioportal-session-service-mongodb
+        valueFiles:
+          - $k8s/argocd/aws/961584769608/clusters/cbioportal-internal/apps/cbioportal-session-service/mongodb-values.yaml
+  destination:
+    namespace: default
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

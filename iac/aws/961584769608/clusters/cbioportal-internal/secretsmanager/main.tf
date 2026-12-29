@@ -55,3 +55,34 @@ resource "aws_secretsmanager_secret_version" "keycloak_db_creds" {
   # An increase also generates a new password, which then has to be set in MySQL.
   secret_string_wo_version = 4
 }
+
+resource "aws_secretsmanager_secret" "cbioportal_session_service_mongodb_creds" {
+  name                    = "user-cbioportal-session-service-mongodb-creds"
+  description             = "Credentials of the cBioPortal session service MongoDB."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+ephemeral "random_password" "cbioportal_session_service_mongodb" {
+  for_each = toset(["root", "session-service"])
+  length   = 48
+  special  = false
+}
+
+resource "aws_secretsmanager_secret_version" "cbioportal_session_service_mongodb_creds" {
+  secret_id = aws_secretsmanager_secret.cbioportal_session_service_mongodb_creds.id
+  secret_string_wo = jsonencode({
+    mongodb-root-password = ephemeral.random_password.cbioportal_session_service_mongodb["root"].result
+    username              = "session_service"
+    password              = ephemeral.random_password.cbioportal_session_service_mongodb["session-service"].result
+    database              = "session_service"
+  })
+  secret_string_wo_version = 1
+}

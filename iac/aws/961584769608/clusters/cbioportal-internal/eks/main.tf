@@ -62,6 +62,25 @@ locals {
         (var.LABEL_KEY) = "keycloak"
       }
     }
+    cbio-session = {
+      instance_types = ["r7g.xlarge"]
+      ami_type       = "BOTTLEROCKET_ARM_64"
+      desired_size   = 1
+      min_size       = 1
+      max_size       = 2
+      # us-east-1a only, because the MongoDB EBS volume can't attach in another zone.
+      subnet_ids = ["subnet-0c565db337203fdbf"]
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "cbio-session"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "cbio-session"
+      }
+    }
   }
 }
 
