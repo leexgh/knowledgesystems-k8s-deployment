@@ -36,9 +36,9 @@ spec:
           imagePullPolicy: Always
           envFrom:
             - secretRef:
-                name: oncokb-core-demo
+                name: user-oncokb-core-demo-app
             - secretRef:
-                name: oncokb-db-public-rds-2-oncokb-user
+                name: user-oncokb-core-demo
           volumeMounts:
             - mountPath: /config/
               name: log4j-properties
