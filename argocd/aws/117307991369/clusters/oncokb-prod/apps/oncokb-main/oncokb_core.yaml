@@ -36,15 +36,13 @@ spec:
           imagePullPolicy: Always
           envFrom:
             - secretRef:
-                name: oncokb-core
+                name: user-oncokb-core-app
             - secretRef:
                 name: oncokb-github
             - secretRef:
-                name: redis-cluster
+                name: user-redis-cluster
             - secretRef:
                 name: user-oncokb-core
-            - secretRef:
-                name: user-oncokb-core-app
           volumeMounts:
             - mountPath: /config/
               name: log4j-properties
@@ -78,7 +76,7 @@ spec:
             - "-Dredis.enable=false"
             - "-Dredis.type=$(REDIS_TYPE)"
             - "-Dredis.address=$(REDIS_ADDRESS)"
-            - "-Dredis.password=$(REDIS_PASSWROD)"
+            - "-Dredis.password=$(REDIS_PASSWORD)"
             - "-Dredis.expiration=$(REDIS_EXPIRATION)"
             - "-Dswagger_url=https://www.oncokb.org"
             - "-Dsentry.stacktrace.app.packages=org.mskcc.cbio.oncokb,org.genome_nexus"
