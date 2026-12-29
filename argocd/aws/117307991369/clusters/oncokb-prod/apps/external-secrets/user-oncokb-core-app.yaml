@@ -18,4 +18,4 @@ spec:
     - secretKey: ONCOKB_TRANSCRIPT_TOKEN
       remoteRef:
         key: user-oncokb-core-app
-        property: ONCOKB_TRANSCRIPT_TOKEN_NEW
+        property: ONCOKB_TRANSCRIPT_TOKEN
