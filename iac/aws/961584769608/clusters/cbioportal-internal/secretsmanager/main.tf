@@ -114,3 +114,18 @@ resource "aws_secretsmanager_secret_version" "cbioportal_session_service_user_cr
   })
   secret_string_wo_version = 1
 }
+
+# Values are set manually in the AWS console. Expected JSON keys: host, username, password
+resource "aws_secretsmanager_secret" "cbioportal_clickhouse_db_creds" {
+  name                    = "user-cbioportal-clickhouse-db-creds"
+  description             = "Host, username and password cBioPortal uses to connect to its ClickHouse database."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
