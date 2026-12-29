@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: cbioportal-session-service
+  namespace: default
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`session-service.cbioportal.aws.mskcc.org`)
+      services:
+        - name: cbioportal-session-service-blue
+          port: 80

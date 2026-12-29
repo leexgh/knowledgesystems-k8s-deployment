@@ -1,0 +1,26 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cbioportal-session-service-user-creds
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: cbioportal-session-service-user-creds
+  data:
+    # The session service loads these keys as environment variables.
+    - secretKey: USER_NAME
+      remoteRef:
+        key: user-cbioportal-session-service-user-creds
+        property: username
+    - secretKey: USER_PASSWORD
+      remoteRef:
+        key: user-cbioportal-session-service-user-creds
+        property: password

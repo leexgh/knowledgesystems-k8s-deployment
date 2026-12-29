@@ -86,3 +86,31 @@ resource "aws_secretsmanager_secret_version" "cbioportal_session_service_mongodb
   })
   secret_string_wo_version = 1
 }
+
+resource "aws_secretsmanager_secret" "cbioportal_session_service_user_creds" {
+  name                    = "user-cbioportal-session-service-user-creds"
+  description             = "Username and password cBioPortal uses to call the session service API."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+ephemeral "random_password" "cbioportal_session_service_user" {
+  length  = 48
+  special = false
+}
+
+resource "aws_secretsmanager_secret_version" "cbioportal_session_service_user_creds" {
+  secret_id = aws_secretsmanager_secret.cbioportal_session_service_user_creds.id
+  secret_string_wo = jsonencode({
+    username = "session_service_user"
+    password = ephemeral.random_password.cbioportal_session_service_user.result
+  })
+  secret_string_wo_version = 1
+}
