@@ -62,6 +62,18 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: oncokb-public-staging-cert
+spec:
+  secretName: oncokb-public-staging-cert-secret
+  dnsNames:
+    - staging.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: oncokb-keycloak-cert
 spec:
   secretName: oncokb-keycloak-cert-secret
@@ -162,6 +174,22 @@ spec:
           port: 9090
   tls:
     secretName: oncokb-curation-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-public-staging
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`staging.oncokb.org`)
+      services:
+        - name: oncokb-public-staging
+          port: 9095
+  tls:
+    secretName: oncokb-public-staging-cert-secret
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
