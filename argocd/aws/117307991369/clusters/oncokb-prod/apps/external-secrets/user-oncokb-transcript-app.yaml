@@ -18,4 +18,4 @@ spec:
     - secretKey: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET
       remoteRef:
         key: user-oncokb-transcript-app
-        property: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET_NEW
+        property: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET

@@ -52,7 +52,7 @@ spec:
               value: "%d{yyyy-MM-dd HH:mm:ss} %-5p [%X{requestId}]  %C:%L - %X{dd.trace_id} %X{dd.span_id} - %m%n"
           envFrom:
             - secretRef:
-                name: oncokb-transcript
+                name: user-oncokb-transcript-app
             - secretRef:
                 name: user-oncokb-transcript
             - secretRef:
