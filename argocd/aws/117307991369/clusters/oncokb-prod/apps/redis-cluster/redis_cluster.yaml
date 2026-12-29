@@ -1,0 +1,307 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-cluster
+  labels:
+    app: redis-cluster
+data:
+  # Pods read this only at startup: after changing it, run
+  # `kubectl rollout restart statefulset/redis-cluster`.
+  redis.conf: |
+    port 6379
+    dir /data
+
+    maxmemory 1gb
+    maxmemory-policy allkeys-lru
+
+    appendonly yes
+    save 900 1 300 10 60 10000
+
+    cluster-enabled yes
+    cluster-config-file /data/nodes.conf
+    # Accepted risk: the bus port (16379) has no authentication, so any host that can
+    # reach it can join the cluster. Redis refuses to start without this or tls-cluster.
+    cluster-bus-port-protected-mode no
+
+  start.sh: |
+    #!/bin/bash
+    set -euo pipefail
+
+    # nodes.conf stores peer IPs, which are stale if several pods restarted together.
+    # MEET on a known node only updates its address, so repeat it until every address
+    # this node knows belongs to a live pod.
+    rejoin() {
+      for _ in $(seq 120); do
+        sleep 5
+        live=$(getent ahostsv4 redis-cluster-headless | awk '{print $1}' | sort -u) || continue
+        known=$(redis-cli cluster nodes | awk '{sub(/:.*/, "", $2); print $2}') || continue
+        [ -n "$live" ] && [ -n "$known" ] || continue
+        grep -qvxF "$live" <<<"$known" || return 0
+        for ip in $live; do
+          redis-cli cluster meet "$ip" 6379 >/dev/null || true
+        done
+      done
+    }
+    if [ -s /data/nodes.conf ]; then rejoin & fi
+
+    exec redis-server /etc/redis/redis.conf \
+      --cluster-announce-ip "$POD_IP" \
+      --requirepass "$REDISCLI_AUTH" \
+      --masterauth "$REDISCLI_AUTH"
+
+  ready.sh: |
+    #!/bin/bash
+    redis-cli cluster info | grep -q '^cluster_state:ok' || exit 1
+    # A replica is ready once it has synced, so a rolling update never takes down
+    # a master whose replica is still empty.
+    ! redis-cli info replication | grep -q '^master_link_status:down'
+
+  # Hands a master's slots to a synced replica so a planned restart does not interrupt them.
+  stop.sh: |
+    #!/bin/bash
+    role() { redis-cli role | head -1; }
+    [ "$(role)" = master ] || exit 0
+    replica=$(redis-cli info replication | sed -nE 's/^slave[0-9]+:ip=([^,]+),.*state=online.*/\1/p' | head -1)
+    [ -n "$replica" ] || exit 0
+    redis-cli -h "$replica" cluster failover
+    for _ in $(seq 20); do
+      [ "$(role)" = slave ] && exit 0
+      sleep 0.5
+    done
+
+  create.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    host() { echo "redis-cluster-$1.redis-cluster-headless"; }
+    await() { until [ "$(redis-cli -h "$(host "$1")" ping 2>/dev/null)" = PONG ]; do sleep 2; done; }
+
+    await 0
+    info=$(redis-cli -h "$(host 0)" cluster info)
+    if ! grep -q '^cluster_known_nodes:1[[:space:]]*$' <<<"$info"; then
+      if grep -q '^cluster_slots_assigned:16384[[:space:]]*$' <<<"$info"; then
+        echo "Cluster already exists"
+        exit 0
+      fi
+      echo "Cluster is incomplete: nodes have joined but not all slots are assigned" >&2
+      echo "$info" >&2
+      exit 1
+    fi
+
+    nodes=()
+    for i in $(seq 0 $((NODES - 1))); do
+      await "$i"
+      nodes+=("$(getent ahostsv4 "$(host "$i")" | awk 'NR==1 {print $1}'):6379")
+    done
+    redis-cli --cluster create "${nodes[@]}" --cluster-replicas 1 --cluster-yes
+---
+# Gives pods stable DNS names, including before they are ready: the cluster has to
+# form before any pod can become ready.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-cluster-headless
+  labels:
+    app: redis-cluster
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: redis-cluster
+  ports:
+    - name: redis
+      port: 6379
+    - name: bus
+      port: 16379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-cluster
+  labels:
+    app: redis-cluster
+spec:
+  type: ClusterIP
+  selector:
+    app: redis-cluster
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: redis-cluster
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: redis-cluster
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-cluster
+  labels:
+    app: redis-cluster
+spec:
+  serviceName: redis-cluster-headless
+  # 10 masters with one replica each. Keep NODES in the redis-cluster-create Job in sync.
+  replicas: 20
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: redis-cluster
+  template:
+    metadata:
+      labels:
+        app: redis-cluster
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: user-dockerhub-repo-pull
+      # The redis user of the official Debian image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: redis
+          image: redis:8.12.2
+          command: ["/bin/bash", "/etc/redis/start.sh"]
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            # redis-cli reads its password from this variable.
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: user-redis-cluster
+                  key: REDIS_PASSWORD
+          ports:
+            - name: redis
+              containerPort: 6379
+            - name: bus
+              containerPort: 16379
+          readinessProbe:
+            exec:
+              command: ["/bin/bash", "/etc/redis/ready.sh"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/bash", "/etc/redis/stop.sh"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 2Gi
+            limits:
+              cpu: 1
+              memory: 3Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /etc/redis
+      volumes:
+        - name: config
+          configMap:
+            name: redis-cluster
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: redis-cluster
+      nodeSelector:
+        workload: redis-cl
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: redis-cl
+          effect: NoSchedule
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        # Not EFS: its latency hurts AOF persistence as the cache grows.
+        storageClassName: gp3
+        resources:
+          requests:
+            storage: 8Gi
+---
+# Forms the cluster on the first sync; does nothing on later ones.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: redis-cluster-create
+  annotations:
+    # Sync, not PostSync: PostSync waits for ready pods, which need the cluster to exist.
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: user-dockerhub-repo-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+      containers:
+        - name: create
+          image: redis:8.12.2
+          command: ["/bin/bash", "/etc/redis/create.sh"]
+          env:
+            - name: NODES
+              value: "20"
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: user-redis-cluster
+                  key: REDIS_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/redis
+      volumes:
+        - name: config
+          configMap:
+            name: redis-cluster
+      nodeSelector:
+        workload: redis-cl
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: redis-cl
+          effect: NoSchedule

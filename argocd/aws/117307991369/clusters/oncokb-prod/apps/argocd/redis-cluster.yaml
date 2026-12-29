@@ -11,17 +11,6 @@ spec:
       targetRevision: HEAD
       directory:
         recurse: true
-      ref: k8s-repo
-    - repoURL: registry-1.docker.io/bitnamicharts
-      targetRevision: 8.4.0
-      chart: redis-cluster
-      helm:
-        releaseName: redis-cluster
-        valueFiles:
-          - $k8s-repo/argocd/aws/117307991369/clusters/oncokb-prod/apps/redis-cluster/values.yaml
   destination:
     namespace: default
     server: https://kubernetes.default.svc
-  syncPolicy:
-    syncOptions:
-      - CreateNamespace=true
