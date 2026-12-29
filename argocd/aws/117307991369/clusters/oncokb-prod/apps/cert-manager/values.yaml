@@ -7,6 +7,15 @@ tolerations: &tolerations
     operator: Equal
     value: ingress
     effect: NoSchedule
+# HTTP-01 self checks from this pod time out through Akamai, so send them to the Traefik Service's cluster IP.
+hostAliases:
+  - ip: 172.20.165.187
+    hostnames:
+      - www.oncokb.org
+      - transcript.oncokb.org
+      - curation.oncokb.org
+      - keycloak.oncokb.org
+      - sop.oncokb.org
 webhook:
   nodeSelector: *nodeSelector
   tolerations: *tolerations
