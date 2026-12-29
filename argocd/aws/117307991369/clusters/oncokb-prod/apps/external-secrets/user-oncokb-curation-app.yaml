@@ -1,0 +1,85 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-curation-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-curation-app
+  data:
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUERURI
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUERURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTSECRET
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTSECRET
+    - secretKey: SPRING_SESSION_STORETYPE
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: SPRING_SESSION_STORETYPE
+    - secretKey: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64SECRET
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64SECRET
+    - secretKey: APPLICATION_FIREBASE_APIKEY
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_APIKEY
+    - secretKey: APPLICATION_FIREBASE_AUTHDOMAIN
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_AUTHDOMAIN
+    - secretKey: APPLICATION_FIREBASE_DATABASEURL
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_DATABASEURL
+    - secretKey: APPLICATION_FIREBASE_PROJECTID
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_PROJECTID
+    - secretKey: APPLICATION_FIREBASE_STORAGEBUCKET
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_STORAGEBUCKET
+    - secretKey: APPLICATION_FIREBASE_MESSAGINGSENDERID
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_MESSAGINGSENDERID
+    - secretKey: APPLICATION_FIREBASE_APPID
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_APPID
+    - secretKey: APPLICATION_FIREBASE_MEASUREMENTID
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_MEASUREMENTID
+    - secretKey: APPLICATION_FIREBASE_SERVICEACCOUNTCREDENTIALSPATH
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FIREBASE_SERVICEACCOUNTCREDENTIALSPATH
+    - secretKey: APPLICATION_ONCOKBCORE_URL
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_ONCOKBCORE_URL
+    - secretKey: APPLICATION_FRONTEND_SENTRYDSN
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: APPLICATION_FRONTEND_SENTRYDSN
+    - secretKey: SENTRY_DSN
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: SENTRY_DSN
+    - secretKey: SENTRY_STACKTRACE_APP_PACKAGES
+      remoteRef:
+        key: user-oncokb-curation-app
+        property: SENTRY_STACKTRACE_APP_PACKAGES

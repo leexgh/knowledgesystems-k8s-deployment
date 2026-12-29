@@ -1,0 +1,41 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-curation-redis
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-curation-redis
+  data:
+    - secretKey: REDIS_TYPE
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_TYPE
+    - secretKey: REDIS_ADDRESS
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_ADDRESS
+    - secretKey: REDIS_HOST
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_HOST
+    - secretKey: REDIS_PORT
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_PORT
+    - secretKey: REDIS_PASSWORD
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_PASSWORD
+    - secretKey: REDIS_EXPIRATION
+      remoteRef:
+        key: user-oncokb-curation-redis
+        property: REDIS_EXPIRATION
