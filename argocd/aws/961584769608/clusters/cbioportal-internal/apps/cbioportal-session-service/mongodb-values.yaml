@@ -1,5 +1,5 @@
 image:
-  tag: "8.2.7@sha256:d65a15bd109e970d7dab5496d0a4254705793b8a5c49e344aa6126d46b0e4630"
+  tag: "9.0.9"
 auth:
   rootUsername: admin
   existingSecret: cbioportal-session-service-mongodb-creds
@@ -13,7 +13,7 @@ customUsers:
     roles:
       - readWrite
 persistence:
-  size: 200Gi
+  existingClaim: cbioportal-session-service-mongodb
 nodeSelector:
   workload: cbio-session
 tolerations:
