@@ -9,9 +9,9 @@ global:
   security:
     allowInsecureImages: true
   imagePullSecrets:
-    - oncokb-dockerhub-creds
+    - user-dockerhub-repo-pull
 
-existingSecret: redis-cluster
+existingSecret: user-redis-cluster
 existingSecretPasswordKey: REDIS_PASSWORD
 
 # We cannot use EFS because high latency hurts AOF/RDB persistence when the cache size grows
