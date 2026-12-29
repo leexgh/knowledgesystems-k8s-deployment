@@ -201,3 +201,18 @@ resource "aws_secretsmanager_secret" "cbioportal_keycloak_client" {
     prevent_destroy = true
   }
 }
+
+# Values are set manually. Expected JSON keys: local.key, local.crt (PEM)
+resource "aws_secretsmanager_secret" "cbioportal_saml_cert" {
+  name                    = "user-cbioportal-saml-cert"
+  description             = "Private key and certificate cBioPortal uses to sign SAML requests to Keycloak."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

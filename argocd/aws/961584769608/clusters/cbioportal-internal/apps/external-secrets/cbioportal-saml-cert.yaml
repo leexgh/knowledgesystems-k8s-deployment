@@ -1,0 +1,25 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cbioportal-saml-cert
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: cbioportal-saml-cert
+  data:
+    - secretKey: local.key
+      remoteRef:
+        key: user-cbioportal-saml-cert
+        property: local.key
+    - secretKey: local.crt
+      remoteRef:
+        key: user-cbioportal-saml-cert
+        property: local.crt

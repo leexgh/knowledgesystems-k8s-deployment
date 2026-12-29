@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: msk-eks-frontend-config
+  namespace: default
+data:
+  frontendConfig.json: |
+    {
+      "studyview_clinical_attribute_chart_count":30,
+      "enable_study_tags":false,
+      "wsi_tile_server_url":"/wsi",
+      "wsi_image_notice":"Images are courtesy of the Department of Pathology & Laboratory Medicine and are not to be shared with anyone outside of MSK without permission. Please engage the Department when using these images in your research and ensure you have an approved IRB protocol."
+    }
