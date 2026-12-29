@@ -6,7 +6,7 @@ metadata:
     # Datadog Unified Service Tagging
     tags.datadoghq.com/env: gn-grch38
     tags.datadoghq.com/service: genome-nexus
-    tags.datadoghq.com/version: 1.4.1
+    tags.datadoghq.com/version: 2.2.4
   name: gn-spring-boot-grch38
   namespace: genome-nexus
 spec:
@@ -32,11 +32,11 @@ spec:
         admission.datadoghq.com/enabled: "true"
         tags.datadoghq.com/env: gn-grch38
         tags.datadoghq.com/service: genome-nexus
-        tags.datadoghq.com/version: 1.4.1
+        tags.datadoghq.com/version: 2.2.4
     spec:
       containers:
       - name: gn-spring-boot-grch38
-        image: genomenexus/gn-spring-boot:1.4.1
+        image: genomenexus/gn-spring-boot:2.2.4
         imagePullPolicy: Always
         command: [ "java" ]
         args: [
@@ -52,8 +52,10 @@ spec:
             # this is to use VEP running inside K8s. Remove to use
             # rest.ensembl.org (grch38) instead
             # "-Dgn_vep.region.url=http://gn-vep/vep/human/region/VARIANT",
-            "-Dgenomenexus.server.version=1.4.1",
-            "-Dspring.mongodb.embedded.version=1.4",
+            "-Dgenomenexus.server.version=2.2.4",
+            "-Dspring.mongodb.embedded.version=1.6",
+            "-Doverwrite_by_confirmed_revue_only=false",
+            "-Drevue.url=https://raw.githubusercontent.com/leexgh/reVUE-data/refs/heads/main/generated/VUEs.json",
             "-Dgenexrefs.url=https://rest.ensembl.org/xrefs/id/ACCESSION?content-type=application/json",
             "-Dvep.url=https://rest.ensembl.org/vep/human/hgvs/VARIANT?content-type=application/json&xref_refseq=1&ccds=1&canonical=1&domains=1&hgvs=1&numbers=1&protein=1",
             "-DmutationAssessor.url=http://mutationassessor.org/r3/?cm=var&var=hg38,VARIANT&frm=json&fts=input,rgaa,rgvt,msa,pdb,F_impact,F_score,vc_score,vs_score,info,var,gene,uprot,rsprot,gaps,msa_height,chr,rs_pos,rs_res,up_pos,up_res,cnt_cosmic,cnt_snps",

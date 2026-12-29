@@ -26,7 +26,7 @@ spec:
           value: "8888"
         - name: MONGODB_URI
           value: mongodb://gn-mongo-grch37-ensembl111-green:27017/annotator?connectTimeoutMS=120000
-        image: genomenexus/gn-spring-boot:2.2.3
+        image: genomenexus/gn-spring-boot:2.2.4
         imagePullPolicy: Always
         command: [ "java" ]
         args: [
@@ -34,9 +34,11 @@ spec:
             # include shenandoah)
             "-Dvep.url=https://grch37.rest.ensembl.org/vep/human/hgvs/VARIANT?content-type=application/json&xref_refseq=1&ccds=1&canonical=1&domains=1&hgvs=1&numbers=1&protein=1&AlphaMissense=1",
             "-Dcache.enabled=true",
+            "-Doverwrite_by_confirmed_revue_only=false",
+            "-Drevue.url=https://raw.githubusercontent.com/leexgh/reVUE-data/refs/heads/main/generated/VUEs.json",
             "-Dreplace_old_hgnc_gene_symbol=true",
-            "-Dgenomenexus.server.version=2.2.3",
-            "-Dspring.mongodb.embedded.version=1.5",
+            "-Dgenomenexus.server.version=2.2.4",
+            "-Dspring.mongodb.embedded.version=1.6",
             "-Xms500m",
             "-Xmx6g",
             "-XX:+UnlockExperimentalVMOptions",

@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: mongodb
-          image: genomenexus/gn-mongo:1.4-grch38-ensembl95
+          image: leexdocker/gn-mongodb:1.6-grch38-ensembl111
           imagePullPolicy: Always
           ports:
             - containerPort: 27017
@@ -31,8 +31,6 @@ spec:
               value: "annotator"
             # Import only the transcript and version collections. OncoKB needs nothing else, and the
             # ClinVar and Mutation Assessor files are downloaded from an S3 bucket that denies access.
-            - name: SLIM_MODE
-              value: "true"
           # mongod sizes its cache from the memory limit: 50% of (limit - 1GiB)
           resources:
             requests:
