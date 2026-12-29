@@ -17,7 +17,7 @@ spec:
   csi:
     driver: ebs.csi.aws.com
     fsType: ext4
-    volumeHandle: # TODO: REPLACE_WITH_VOLUME_ID
+    volumeHandle: vol-04f2f253ddfcfee15
   nodeAffinity:
     required:
       nodeSelectorTerms:
