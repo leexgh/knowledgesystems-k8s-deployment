@@ -171,3 +171,33 @@ resource "aws_secretsmanager_secret_version" "virtual_study_publisher_api" {
   })
   secret_string_wo_version = 1
 }
+
+# Value is set manually in the AWS console. Expected JSON key: api-key
+resource "aws_secretsmanager_secret" "bitly" {
+  name                    = "user-bitly"
+  description             = "API key cBioPortal uses to shorten URLs with Bitly."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Value is set manually in the AWS console. Expected JSON key: client-secret
+resource "aws_secretsmanager_secret" "cbioportal_keycloak_client" {
+  name                    = "user-cbioportal-keycloak-client"
+  description             = "Client secret cBioPortal uses to authenticate with Keycloak."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

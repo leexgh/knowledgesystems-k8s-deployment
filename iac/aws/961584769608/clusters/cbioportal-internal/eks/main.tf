@@ -81,6 +81,23 @@ locals {
         (var.LABEL_KEY) = "cbio-session"
       }
     }
+    cbioportal = {
+      instance_types = ["r7g.large"]
+      ami_type       = "BOTTLEROCKET_ARM_64"
+      desired_size   = 1
+      max_size       = 1
+      min_size       = 1
+      taints = {
+        dedicated = {
+          key    = var.TAINT_KEY
+          value  = "cbioportal"
+          effect = var.TAINT_EFFECT
+        }
+      }
+      labels = {
+        (var.LABEL_KEY) = "cbioportal"
+      }
+    }
   }
 }
 
