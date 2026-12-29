@@ -129,3 +129,45 @@ resource "aws_secretsmanager_secret" "cbioportal_clickhouse_db_creds" {
     prevent_destroy = true
   }
 }
+
+# Value is set manually in the AWS console. Expected JSON key: token
+resource "aws_secretsmanager_secret" "oncokb_public_api" {
+  name                    = "user-oncokb-public-api"
+  description             = "Token cBioPortal uses to call the public OncoKB API."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_secretsmanager_secret" "virtual_study_publisher_api" {
+  name                    = "user-virtual-study-publisher-api"
+  description             = "API key for publishing virtual studies in cBioPortal."
+  recovery_window_in_days = 30
+
+  tags = {
+    cluster-name = var.CLUSTER_NAME
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+ephemeral "random_password" "virtual_study_publisher_api" {
+  length  = 48
+  special = false
+}
+
+resource "aws_secretsmanager_secret_version" "virtual_study_publisher_api" {
+  secret_id = aws_secretsmanager_secret.virtual_study_publisher_api.id
+  secret_string_wo = jsonencode({
+    api-key = ephemeral.random_password.virtual_study_publisher_api.result
+  })
+  secret_string_wo_version = 1
+}
