@@ -13,6 +13,8 @@ hostAliases:
     hostnames:
       - www.oncokb.org
       - transcript.oncokb.org
+      - demo.oncokb.org
+      - public.api.oncokb.org
       - curation.oncokb.org
       - keycloak.oncokb.org
       - sop.oncokb.org

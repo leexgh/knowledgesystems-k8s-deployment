@@ -26,6 +26,30 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: oncokb-core-demo-cert
+spec:
+  secretName: oncokb-core-demo-cert-secret
+  dnsNames:
+    - demo.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-core-public-cert
+spec:
+  secretName: oncokb-core-public-cert-secret
+  dnsNames:
+    - public.api.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: oncokb-curation-cert
 spec:
   secretName: oncokb-curation-cert-secret
@@ -90,6 +114,38 @@ spec:
           port: 9090
   tls:
     secretName: oncokb-transcript-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-core-demo
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`demo.oncokb.org`)
+      services:
+        - name: oncokb-core-demo
+          port: 80
+  tls:
+    secretName: oncokb-core-demo-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-core-public
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`public.api.oncokb.org`)
+      services:
+        - name: oncokb-core-public
+          port: 80
+  tls:
+    secretName: oncokb-core-public-cert-secret
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
