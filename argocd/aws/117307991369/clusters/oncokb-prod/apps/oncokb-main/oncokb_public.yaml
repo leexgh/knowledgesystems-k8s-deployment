@@ -59,7 +59,11 @@ spec:
             - name: APPLICATION_SAMLAWS_ROLEARN
               value: "$(ROLE_ARN)"
             - name: APPLICATION_GITHUB_TOKEN
-              value: "$(ONCOKBDEV_PUBLIC_ACCESS_TOKEN)"
+              value: "$(PRIVATE_REPO_ACCESS_TOKEN)"
+            # The oncokb-public secret (from portal-configuration) also sets APPLICATION_ONCOKBDATATOKEN.
+            # This value, from AWS Secrets Manager, overrides it.
+            - name: APPLICATION_ONCOKBDATATOKEN
+              value: "$(PRIVATE_REPO_ACCESS_TOKEN)"
             - name: APPLICATION_GITHUB_SEARCH_SLEEP_MS
               value: "10000"
             - name: APPLICATION_DB_READ_ONLY
@@ -117,7 +121,7 @@ spec:
             - secretRef:
                 name: oncokb-public
             - secretRef:
-                name: oncokb-github
+                name: user-oncokb-github
             - secretRef:
                 name: redis-cluster
             - secretRef:
