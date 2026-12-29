@@ -51,10 +51,10 @@ ports:
     proxyProtocol:
       trustedIPs: *trustedIPs
   websecure:
-    # The load balancer re-encrypts to this entrypoint and does not validate its certificate, so Traefik's default self-signed one is enough.
+    # The load balancer terminates TLS and forwards plain HTTP to this entrypoint.
     http:
       tls:
-        enabled: true
+        enabled: false
     transport:
       respondingTimeouts:
         idleTimeout: 300s
@@ -72,7 +72,5 @@ service:
     service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
     service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:us-east-1:961584769608:certificate/4e394e05-d981-43a3-856c-9bb772ffc37f
     service.beta.kubernetes.io/aws-load-balancer-ssl-ports: websecure
-    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: ssl
     service.beta.kubernetes.io/aws-load-balancer-connection-draining-enabled: "true"
     service.beta.kubernetes.io/aws-load-balancer-connection-draining-timeout: "60"
-    service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol: TCP
