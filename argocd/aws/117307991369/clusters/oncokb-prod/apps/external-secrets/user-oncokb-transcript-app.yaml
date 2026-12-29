@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-transcript-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-transcript-app
+  data:
+    - secretKey: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET
+      remoteRef:
+        key: user-oncokb-transcript-app
+        property: JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET_NEW
