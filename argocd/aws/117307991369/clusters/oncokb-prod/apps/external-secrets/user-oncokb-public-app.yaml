@@ -1,0 +1,197 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-public-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-public-app
+  data:
+    - secretKey: APPLICATION_NAME
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_NAME
+    - secretKey: APPLICATION_ACADEMICEMAILCLARIFYDOMAIN
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_ACADEMICEMAILCLARIFYDOMAIN
+    - secretKey: APPLICATION_APIPROXYURL
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_APIPROXYURL
+    - secretKey: APPLICATION_EMAILADDRESSES_CONTACTADDRESS
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_EMAILADDRESSES_CONTACTADDRESS
+    - secretKey: APPLICATION_EMAILADDRESSES_LICENSEADDRESS
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_EMAILADDRESSES_LICENSEADDRESS
+    - secretKey: APPLICATION_EMAILADDRESSES_REGISTRATIONADDRESS
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_EMAILADDRESSES_REGISTRATIONADDRESS
+    - secretKey: APPLICATION_EMAILADDRESSES_TECHDEVADDRESS
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_EMAILADDRESSES_TECHDEVADDRESS
+    - secretKey: APPLICATION_FRONTEND_GOOGLEANALYTICSPROJECTID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_FRONTEND_GOOGLEANALYTICSPROJECTID
+    - secretKey: APPLICATION_FRONTEND_SENTRYPROJECTID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_FRONTEND_SENTRYPROJECTID
+    - secretKey: APPLICATION_GOOGLEWEBMASTERVERIFICATION
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_GOOGLEWEBMASTERVERIFICATION
+    - secretKey: APPLICATION_PUBLICWEBSITEAPITHRESHOLD
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_PUBLICWEBSITEAPITHRESHOLD
+    - secretKey: APPLICATION_TOKENUSAGECHECK
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_TOKENUSAGECHECK
+    - secretKey: APPLICATION_TOKENUSAGECHECKWHITELIST
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_TOKENUSAGECHECKWHITELIST
+    - secretKey: APPLICATION_SLACK_USERREGISTRATIONWEBHOOK
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_SLACK_USERREGISTRATIONWEBHOOK
+    - secretKey: APPLICATION_SLACK_USERREGISTRATIONCHANNELID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_SLACK_USERREGISTRATIONCHANNELID
+    - secretKey: APPLICATION_SLACK_SLACKBOTOAUTHTOKEN
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_SLACK_SLACKBOTOAUTHTOKEN
+    - secretKey: APPLICATION_SLACK_SLACKBASEURL
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_SLACK_SLACKBASEURL
+    - secretKey: APPLICATION_RECAPTCHAPROJECTID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_RECAPTCHAPROJECTID
+    - secretKey: APPLICATION_RECAPTCHASITEKEY
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_RECAPTCHASITEKEY
+    - secretKey: APPLICATION_RECAPTCHATHRESHOLD
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_RECAPTCHATHRESHOLD
+    - secretKey: APPLICATION_FRONTEND_RECAPTCHAPROJECTID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_FRONTEND_RECAPTCHAPROJECTID
+    - secretKey: APPLICATION_FRONTEND_RECAPTCHASITEKEY
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_FRONTEND_RECAPTCHASITEKEY
+    - secretKey: APPLICATION_FRONTEND_RECAPTCHATHRESHOLD
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_FRONTEND_RECAPTCHATHRESHOLD
+    - secretKey: APPLICATION_S3BUCKET
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_S3BUCKET
+    - secretKey: APPLICATION_SAMLAWS_HTTPUSERAGENT
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_SAMLAWS_HTTPUSERAGENT
+    - secretKey: GOOGLE_APPLICATION_CREDENTIALS
+      remoteRef:
+        key: user-oncokb-public-app
+        property: GOOGLE_APPLICATION_CREDENTIALS
+    - secretKey: JHIPSTER_MAIL_BASEURL
+      remoteRef:
+        key: user-oncokb-public-app
+        property: JHIPSTER_MAIL_BASEURL
+    - secretKey: SENTRY_DSN
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SENTRY_DSN
+    - secretKey: SENTRY_SAMPLERATE
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SENTRY_SAMPLERATE
+    - secretKey: SENTRY_TRACESSAMPLERATE
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SENTRY_TRACESSAMPLERATE
+    - secretKey: SENTRY_STACKTRACE_APP_PACKAGES
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SENTRY_STACKTRACE_APP_PACKAGES
+    - secretKey: SPRING_MAIL_PASSWORD
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_MAIL_PASSWORD
+    - secretKey: SPRING_MAIL_USERNAME
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_MAIL_USERNAME
+    - secretKey: APPLICATION_KEYCLOAK_ENABLED
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_KEYCLOAK_ENABLED
+    - secretKey: APPLICATION_KEYCLOAK_ALLOWEDEMAILDOMAIN
+      remoteRef:
+        key: user-oncokb-public-app
+        property: APPLICATION_KEYCLOAK_ALLOWEDEMAILDOMAIN
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_AUTHORIZATIONURI
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_AUTHORIZATIONURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_TOKENURI
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_TOKENURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_USERINFOURI
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_USERINFOURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_JWKSETURI
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_JWKSETURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_USERNAMEATTRIBUTE
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_USERNAMEATTRIBUTE
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTID
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTID
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTSECRET
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTSECRET
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_AUTHORIZATIONGRANTTYPE
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_AUTHORIZATIONGRANTTYPE
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_REDIRECTURI
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_REDIRECTURI
+    - secretKey: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_SCOPE
+      remoteRef:
+        key: user-oncokb-public-app
+        property: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_SCOPE

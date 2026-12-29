@@ -60,8 +60,6 @@ spec:
               value: "$(ROLE_ARN)"
             - name: APPLICATION_GITHUB_TOKEN
               value: "$(PRIVATE_REPO_ACCESS_TOKEN)"
-            # The oncokb-public secret (from portal-configuration) also sets APPLICATION_ONCOKBDATATOKEN.
-            # This value, from AWS Secrets Manager, overrides it.
             - name: APPLICATION_ONCOKBDATATOKEN
               value: "$(PRIVATE_REPO_ACCESS_TOKEN)"
             - name: APPLICATION_GITHUB_SEARCH_SLEEP_MS
@@ -73,7 +71,7 @@ spec:
             - name: APPLICATION_REDIS_ADDRESS
               value: "$(REDIS_ADDRESS)"
             - name: APPLICATION_REDIS_PASSWORD
-              value: "$(REDIS_PASSWROD)"
+              value: "$(REDIS_PASSWORD)"
             - name: APPLICATION_REDIS_EXPIRATION
               value: "$(REDIS_EXPIRATION)"
             - name: APPLICATION_REDIS_ENABLED
@@ -119,11 +117,11 @@ spec:
 
           envFrom:
             - secretRef:
-                name: oncokb-public
+                name: user-oncokb-public-app
             - secretRef:
                 name: user-oncokb-github
             - secretRef:
-                name: redis-cluster
+                name: user-redis-cluster
             - secretRef:
                 name: user-oncokb-public
           readinessProbe:
