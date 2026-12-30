@@ -31,7 +31,3 @@ spec:
       remoteRef:
         key: user-oncokb-core-curation-app
         property: ONCOKB_TRANSCRIPT_TOKEN
-    - secretKey: NCBI_API_KEY
-      remoteRef:
-        key: user-oncokb-core-curation-app
-        property: NCBI_API_KEY

@@ -37,6 +37,8 @@ spec:
             - secretRef:
                 name: user-oncokb-core-preview-app
             - secretRef:
+                name: user-oncokb-ncbi
+            - secretRef:
                 name: user-redis-cluster
             - secretRef:
                 name: user-oncokb-core-curation
