@@ -35,11 +35,11 @@ spec:
           imagePullPolicy: Always
           envFrom:
             - secretRef:
-                name: oncokb-core-preview
+                name: user-oncokb-core-preview-app
             - secretRef:
-                name: redis-cluster
+                name: user-redis-cluster
             - secretRef:
-                name: oncokb-db-public-rds-2-oncokb-user
+                name: user-oncokb-core-curation
           volumeMounts:
             - mountPath: /config/
               name: log4j-properties
@@ -62,8 +62,9 @@ spec:
             - "-Djdbc.url=$(DB_URL)/oncokb_core_preview?useUnicode=yes&characterEncoding=UTF-8&useSSL=true&requireSSL=true&verifyServerCertificate=false"
             - "-Djdbc.username=$(DB_USERNAME)"
             - "-Djdbc.password=$(DB_PASSWORD)"
-            - "-Dgenomenexus.api=https://www.genomenexus.org/"
-            - "-Doncokb_transcript.url=https://beta.transcript.oncokb.org"
+            - "-Dgenome_nexus.grch37.url=http://genome-nexus.genome-nexus"
+            - "-Dgenome_nexus.grch38.url=http://genome-nexus-grch38.genome-nexus"
+            - "-Doncokb_transcript.url=http://oncokb-transcript:9090"
             - "-Doncokb_transcript.token=$(ONCOKB_TRANSCRIPT_TOKEN)"
             - "-Dpublic_oncokb.token=$(PUBLIC_ONCOKB_TOKEN)"
             - "-Dredis.enable=false"

@@ -17,6 +17,7 @@ hostAliases:
       - public.api.oncokb.org
       - curation.oncokb.org
       - staging.oncokb.org
+      - preview.oncokb.org
       - keycloak.oncokb.org
       - sop.oncokb.org
 webhook:

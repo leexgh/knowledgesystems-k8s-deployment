@@ -74,6 +74,18 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: oncokb-public-preview-cert
+spec:
+  secretName: oncokb-public-preview-cert-secret
+  dnsNames:
+    - preview.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: oncokb-keycloak-cert
 spec:
   secretName: oncokb-keycloak-cert-secret
@@ -190,6 +202,22 @@ spec:
           port: 9095
   tls:
     secretName: oncokb-public-staging-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-public-preview
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`preview.oncokb.org`)
+      services:
+        - name: oncokb-public-preview
+          port: 9095
+  tls:
+    secretName: oncokb-public-preview-cert-secret
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
