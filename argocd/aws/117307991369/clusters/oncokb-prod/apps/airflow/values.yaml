@@ -26,7 +26,7 @@ externalRedis:
 externalDatabase:
   type: mysql
   database: oncokb_airflow_v2
-  host: oncokb-prod-db.co14gw8y0iue.us-east-1.rds.amazonaws.com
+  # The host is set by DATABASE_HOST in airflow.extraEnv: the chart cannot read it from a secret here.
   port: 3306
   userSecret: user-oncokb-airflow
   userSecretKey: DB_USERNAME
@@ -62,6 +62,13 @@ airflow:
     AIRFLOW__CORE__ENABLE_XCOM_PICKLING: "true"
     AIRFLOW__WEBSERVER__BASE_URL: "https://airflow.oncokb.org"
     AIRFLOW__DATABASE__LOAD_DEFAULT_CONNECTIONS: "false"
+  extraEnv:
+    # Overrides the chart's DATABASE_HOST, which it builds from externalDatabase.host.
+    - name: DATABASE_HOST
+      valueFrom:
+        secretKeyRef:
+          name: user-oncokb-airflow
+          key: DB_HOST
   users:
     - username: admin
       role: admin
@@ -89,9 +96,9 @@ airflow:
     #   host: "https://hooks.slack.com/services/"
     - id: oncokb_public_db_conn_id
       type: mysql
-      login: ${ONCOKB_DATABASE_2_USERNAME}
-      password: ${ONCOKB_DATABASE_2_PASSWORD}
-      host: ${ONCOKB_DATABASE_2_HOST}
+      login: ${ONCOKB_PUBLIC_DATABASE_USERNAME}
+      password: ${ONCOKB_PUBLIC_DATABASE_PASSWORD}
+      host: ${ONCOKB_PUBLIC_DATABASE_HOST}
       port: 3306
       extra: |
         {"ssl_mode": "REQUIRED"}
@@ -117,26 +124,26 @@ airflow:
     #   port: 5432
     - id: oncokb_curation_db
       type: "mysql"
-      login: ${ONCOKB_DATABASE_2_USERNAME}
-      password: ${ONCOKB_DATABASE_2_PASSWORD}
-      host: ${ONCOKB_DATABASE_2_HOST}
+      login: ${ONCOKB_CURATION_DATABASE_USERNAME}
+      password: ${ONCOKB_CURATION_DATABASE_PASSWORD}
+      host: ${ONCOKB_CURATION_DATABASE_HOST}
       port: 3306
       extra: |
         {"ssl_mode": "REQUIRED"}
     - id: oncokb_public_db_readonly_conn_id
       type: "mysql"
-      login: ${ONCOKB_DATABASE_2_USERNAME}
-      password: ${ONCOKB_DATABASE_2_PASSWORD}
-      host: ${ONCOKB_DATABASE_2_HOST}
+      login: ${ONCOKB_PUBLIC_DATABASE_USERNAME}
+      password: ${ONCOKB_PUBLIC_DATABASE_PASSWORD}
+      host: ${ONCOKB_PUBLIC_DATABASE_HOST}
       schema: oncokb_public
       port: 3306
       extra: |
         {"ssl_mode": "REQUIRED"}
     - id: oncokb_metrics_db_rw_conn_id
       type: "mysql"
-      login: ${ONCOKB_DATABASE_2_USERNAME}
-      password: ${ONCOKB_DATABASE_2_PASSWORD}
-      host: ${ONCOKB_DATABASE_2_HOST}
+      login: ${ONCOKB_PUBLIC_DATABASE_USERNAME}
+      password: ${ONCOKB_PUBLIC_DATABASE_PASSWORD}
+      host: ${ONCOKB_PUBLIC_DATABASE_HOST}
       schema: oncokb_metrics
       port: 3306
       extra: |
@@ -151,17 +158,29 @@ airflow:
     #   kind: secret
     #   name: user-oncokb-airflow-app
     #   key: SLACK_HOOK_PASSWORD
-    ONCOKB_DATABASE_2_USERNAME:
+    ONCOKB_PUBLIC_DATABASE_USERNAME:
       kind: secret
-      name: oncokb-db-public-rds-2-oncokb-user
+      name: user-oncokb-public
       key: DB_USERNAME
-    ONCOKB_DATABASE_2_PASSWORD:
+    ONCOKB_PUBLIC_DATABASE_PASSWORD:
       kind: secret
-      name: oncokb-db-public-rds-2-oncokb-user
+      name: user-oncokb-public
       key: DB_PASSWORD
-    ONCOKB_DATABASE_2_HOST:
+    ONCOKB_PUBLIC_DATABASE_HOST:
       kind: secret
-      name: oncokb-db-public-rds-2-oncokb-user
+      name: user-oncokb-public
+      key: DB_HOST
+    ONCOKB_CURATION_DATABASE_USERNAME:
+      kind: secret
+      name: user-oncokb-curation
+      key: DB_USERNAME
+    ONCOKB_CURATION_DATABASE_PASSWORD:
+      kind: secret
+      name: user-oncokb-curation
+      key: DB_PASSWORD
+    ONCOKB_CURATION_DATABASE_HOST:
+      kind: secret
+      name: user-oncokb-curation
       key: DB_HOST
     ONCOKB_ADMIN_EMAIL:
       kind: secret

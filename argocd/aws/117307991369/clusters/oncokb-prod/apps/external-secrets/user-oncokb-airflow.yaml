@@ -15,6 +15,10 @@ spec:
   target:
     name: user-oncokb-airflow
   data:
+    - secretKey: DB_HOST
+      remoteRef:
+        key: user-oncokb-airflow
+        property: DB_HOST
     - secretKey: DB_USERNAME
       remoteRef:
         key: user-oncokb-airflow
