@@ -20,6 +20,7 @@ hostAliases:
       - preview.oncokb.org
       - keycloak.oncokb.org
       - sop.oncokb.org
+      - airflow.oncokb.org
 webhook:
   nodeSelector: *nodeSelector
   tolerations: *tolerations
