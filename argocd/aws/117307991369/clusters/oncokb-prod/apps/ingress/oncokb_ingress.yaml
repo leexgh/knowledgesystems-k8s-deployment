@@ -107,6 +107,18 @@ spec:
     name: letsencrypt
     kind: ClusterIssuer
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: oncokb-airflow-cert
+spec:
+  secretName: oncokb-airflow-cert-secret
+  dnsNames:
+    - airflow.oncokb.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -250,3 +262,19 @@ spec:
           port: 80
   tls:
     secretName: oncokb-keycloak-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: oncokb-airflow
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`airflow.oncokb.org`)
+      services:
+        - name: oncokb-airflow-web
+          port: 8080
+  tls:
+    secretName: oncokb-airflow-cert-secret
