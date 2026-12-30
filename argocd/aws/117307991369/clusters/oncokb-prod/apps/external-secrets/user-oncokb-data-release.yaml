@@ -1,0 +1,72 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-data-release
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-data-release
+    template:
+      data:
+        # The database rejects connections without TLS.
+        ONCOKB_CURATION_SQL_CONN: "{{ .curation_username }}:{{ .curation_password }}@tcp({{ .curation_host }}:{{ .curation_port }})/oncokb_curation?tls=skip-verify"
+        ONCOKB_TRANSCRIPT_SQL_CONN: "{{ .transcript_username }}:{{ .transcript_password }}@tcp({{ .transcript_host }}:{{ .transcript_port }})/oncokb_transcript?tls=skip-verify"
+        ONCOKB_CORE_CURATION_SQL_CONN: "{{ .core_curation_username }}:{{ .core_curation_password }}@tcp({{ .core_curation_host }}:{{ .core_curation_port }})/oncokb_core_curation?multiStatements=true&tls=skip-verify"
+        ONCOKB_CORE_PREVIEW_SQL_CONN: "{{ .core_curation_username }}:{{ .core_curation_password }}@tcp({{ .core_curation_host }}:{{ .core_curation_port }})/oncokb_core_preview?multiStatements=true&tls=skip-verify"
+  data:
+    - secretKey: curation_host
+      remoteRef:
+        key: user-oncokb-curation
+        property: host
+    - secretKey: curation_port
+      remoteRef:
+        key: user-oncokb-curation
+        property: port
+    - secretKey: curation_username
+      remoteRef:
+        key: user-oncokb-curation
+        property: username
+    - secretKey: curation_password
+      remoteRef:
+        key: user-oncokb-curation
+        property: password
+    - secretKey: transcript_host
+      remoteRef:
+        key: user-oncokb-transcript
+        property: host
+    - secretKey: transcript_port
+      remoteRef:
+        key: user-oncokb-transcript
+        property: port
+    - secretKey: transcript_username
+      remoteRef:
+        key: user-oncokb-transcript
+        property: username
+    - secretKey: transcript_password
+      remoteRef:
+        key: user-oncokb-transcript
+        property: password
+    - secretKey: core_curation_host
+      remoteRef:
+        key: user-oncokb-core-curation
+        property: host
+    - secretKey: core_curation_port
+      remoteRef:
+        key: user-oncokb-core-curation
+        property: port
+    - secretKey: core_curation_username
+      remoteRef:
+        key: user-oncokb-core-curation
+        property: username
+    - secretKey: core_curation_password
+      remoteRef:
+        key: user-oncokb-core-curation
+        property: password

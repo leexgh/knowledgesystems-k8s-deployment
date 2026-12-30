@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oncokb-data-release
+  labels:
+    run: oncokb-data-release
+    tags.datadoghq.com/env: eks-prod-oncokb
+    tags.datadoghq.com/service: oncokb-data-release
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: oncokb-data-release
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        run: oncokb-data-release
+        tags.datadoghq.com/env: eks-prod-oncokb
+        tags.datadoghq.com/service: oncokb-data-release
+        admission.datadoghq.com/enabled: "true"
+      annotations:
+        admission.datadoghq.com/java-lib.version: v1.24.2
+    spec:
+      imagePullSecrets:
+        - name: user-dockerhub-repo-pull
+      containers:
+        - name: oncokb-data-release
+          image: mskcc/oncokb-data-release:v1.8.0_beta1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8085
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: user-oncokb-data-release
+            - secretRef:
+                name: user-oncokb-github
+            - secretRef:
+                name: user-oncokb-ncbi
+          env:
+            - name: FIREBASE_SERVICE_ACCOUNT_PATH
+              value: "/oncokb-firebase-credentials.json"
+            - name: GIN_MODE
+              value: "release"
+            - name: HTTP_CLIENT_TIMEOUT_SECONDS
+              value: "60"
+            - name: LOG_FORMAT
+              value: "json"
+            - name: GITHUB_PRIVATE_REPO_TOKEN
+              value: "$(PRIVATE_REPO_ACCESS_TOKEN)"
+            - name: ONCOKB_CORE_CURATION_APP_URL
+              value: "http://oncokb-core-curation:8888"
+            - name: ONCOKB_PREVIEW_CORE_CURATION_APP_URL
+              value: "http://oncokb-core-preview:8888"
+          volumeMounts:
+            - name: firebase-credentials
+              mountPath: /oncokb-firebase-credentials.json
+              subPath: oncokb-firebase-credentials.json
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            timeoutSeconds: 5
+            periodSeconds: 15
+            failureThreshold: 12
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 120
+            timeoutSeconds: 5
+            periodSeconds: 20
+            failureThreshold: 6
+          securityContext: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      restartPolicy: Always
+      dnsPolicy: ClusterFirst
+      terminationGracePeriodSeconds: 30
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: curation
+          effect: NoSchedule
+      nodeSelector:
+        workload: curation
+      volumes:
+        - name: firebase-credentials
+          secret:
+            secretName: user-oncokb-firebase
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oncokb-data-release
+  labels:
+    run: oncokb-data-release
+spec:
+  type: ClusterIP
+  selector:
+    run: oncokb-data-release
+  ports:
+    - name: http
+      port: 8085
+      targetPort: http
+      protocol: TCP
