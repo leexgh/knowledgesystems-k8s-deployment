@@ -1,0 +1,202 @@
+dags:
+  gitSync:
+    enabled: true
+    repo: https://github.com/oncokb/oncokb-pipeline.git
+    branch: master
+    repoSubPath: oncokb-airflow/oncokb/dags
+    syncWait: 60
+    httpSecret: user-oncokb-github
+    httpSecretUsernameKey: GITHUB_USERNAME
+    httpSecretPasswordKey: PRIVATE_REPO_ACCESS_TOKEN
+
+postgresql:
+  enabled: false
+
+# The chart's bundled Redis only runs Bitnami images; redis.yaml runs the official one.
+redis:
+  enabled: false
+
+externalRedis:
+  host: oncokb-airflow-redis
+  port: 6379
+  databaseNumber: 1
+  passwordSecret: user-oncokb-airflow-app
+  passwordSecretKey: REDIS_PASSWORD
+
+externalDatabase:
+  type: mysql
+  database: oncokb_airflow_v2
+  host: oncokb-prod-db.co14gw8y0iue.us-east-1.rds.amazonaws.com
+  port: 3306
+  userSecret: user-oncokb-airflow
+  userSecretKey: DB_USERNAME
+  passwordSecret: user-oncokb-airflow
+  passwordSecretKey: DB_PASSWORD
+  # The image's MariaDB client does not use TLS unless asked.
+  properties: "?ssl_mode=REQUIRED"
+
+scheduler:
+  logCleanup:
+    enabled: true
+    retentionMinutes: 10080
+
+worker:
+  logCleanup:
+    enabled: true
+    retentionMinutes: 10080
+
+rbac:
+  create: false
+
+serviceAccount:
+  create: false
+  name: oncokb-airflow-service-account
+
+airflow:
+  executor: CeleryExecutor
+  image:
+    repository: mskcc/oncokb-airflow
+    tag: 2.8.4-python3.9-v4-beta.1
+  config:
+    PYTHONPATH: "/opt/airflow/dags/repo/oncokb-airflow/"
+    AIRFLOW__CORE__ENABLE_XCOM_PICKLING: "true"
+    AIRFLOW__WEBSERVER__BASE_URL: "https://airflow.oncokb.org"
+    AIRFLOW__DATABASE__LOAD_DEFAULT_CONNECTIONS: "false"
+  users:
+    - username: admin
+      role: admin
+      firstName: OncoKB
+      lastName: Admin
+      password: ${ADMIN_PASSWORD}
+      email: dev.oncokb@gmail.com
+  usersTemplates:
+    ADMIN_PASSWORD:
+      kind: secret
+      name: user-oncokb-airflow-app
+      key: ADMIN_PASSWORD
+  connections:
+    - id: oncokb_redis_cluster_headless
+      type: redis
+      login: ""
+      password: ${ONCOKB_REDIS_CLUSTER_PASSWORD}
+      host: redis-cluster-headless
+      port: 6379
+    # TODO: enable with SLACK_HOOK_PASSWORD in external-secrets/user-oncokb-airflow-app.yaml. DAG alerts are not sent without it.
+    # - id: slack_alerts_connection
+    #   type: http
+    #   login: ""
+    #   password: ${ONCOKB_SLACK_HOOK_PASSWORD}
+    #   host: "https://hooks.slack.com/services/"
+    - id: oncokb_public_db_conn_id
+      type: mysql
+      login: ${ONCOKB_DATABASE_2_USERNAME}
+      password: ${ONCOKB_DATABASE_2_PASSWORD}
+      host: ${ONCOKB_DATABASE_2_HOST}
+      port: 3306
+      extra: |
+        {"ssl_mode": "REQUIRED"}
+    - id: oncokb_admin_gmail
+      type: email
+      login: ${ONCOKB_ADMIN_EMAIL}
+      password: ${ONCOKB_ADMIN_APP_PASSWORD}
+      extra: |
+        {
+          "address": {
+            "contact": "contact@oncokb.org",
+            "license": "licenses@oncokb.org",
+            "registration": "registration@oncokb.org",
+            "techDev": "dev@oncokb.org"
+          }
+        }
+    # TODO: add an external secret for the AACT database, then enable. oncokb_clinical_trial_update_dag.py does not load without it.
+    # - id: aact_db
+    #   type: "postgres"
+    #   login: ${AACT_DATABASE_USERNAME}
+    #   password: ${AACT_DATABASE_PASSWORD}
+    #   host: ${AACT_DATABASE_HOST}
+    #   port: 5432
+    - id: oncokb_curation_db
+      type: "mysql"
+      login: ${ONCOKB_DATABASE_2_USERNAME}
+      password: ${ONCOKB_DATABASE_2_PASSWORD}
+      host: ${ONCOKB_DATABASE_2_HOST}
+      port: 3306
+      extra: |
+        {"ssl_mode": "REQUIRED"}
+    - id: oncokb_public_db_readonly_conn_id
+      type: "mysql"
+      login: ${ONCOKB_DATABASE_2_USERNAME}
+      password: ${ONCOKB_DATABASE_2_PASSWORD}
+      host: ${ONCOKB_DATABASE_2_HOST}
+      schema: oncokb_public
+      port: 3306
+      extra: |
+        {"ssl_mode": "REQUIRED"}
+    - id: oncokb_metrics_db_rw_conn_id
+      type: "mysql"
+      login: ${ONCOKB_DATABASE_2_USERNAME}
+      password: ${ONCOKB_DATABASE_2_PASSWORD}
+      host: ${ONCOKB_DATABASE_2_HOST}
+      schema: oncokb_metrics
+      port: 3306
+      extra: |
+        {"ssl_mode": "REQUIRED"}
+  connectionsTemplates:
+    ONCOKB_REDIS_CLUSTER_PASSWORD:
+      kind: secret
+      name: user-redis-cluster
+      key: REDIS_PASSWORD
+    # TODO: enable with slack_alerts_connection.
+    # ONCOKB_SLACK_HOOK_PASSWORD:
+    #   kind: secret
+    #   name: user-oncokb-airflow-app
+    #   key: SLACK_HOOK_PASSWORD
+    ONCOKB_DATABASE_2_USERNAME:
+      kind: secret
+      name: oncokb-db-public-rds-2-oncokb-user
+      key: DB_USERNAME
+    ONCOKB_DATABASE_2_PASSWORD:
+      kind: secret
+      name: oncokb-db-public-rds-2-oncokb-user
+      key: DB_PASSWORD
+    ONCOKB_DATABASE_2_HOST:
+      kind: secret
+      name: oncokb-db-public-rds-2-oncokb-user
+      key: DB_HOST
+    ONCOKB_ADMIN_EMAIL:
+      kind: secret
+      name: user-oncokb-admin-gmail-app
+      key: ADMIN_EMAIL
+    ONCOKB_ADMIN_APP_PASSWORD:
+      kind: secret
+      name: user-oncokb-admin-gmail-app
+      key: ADMIN_APP_PASSWORD
+    # TODO: enable with aact_db, using the name of its new secret.
+    # AACT_DATABASE_USERNAME:
+    #   kind: secret
+    #   name:
+    #   key: AACT_DB_USER
+    # AACT_DATABASE_PASSWORD:
+    #   kind: secret
+    #   name:
+    #   key: AACT_DB_PASSWORD
+    # AACT_DATABASE_HOST:
+    #   kind: secret
+    #   name:
+    #   key: AACT_DB_HOST
+  variables:
+    - key: oncokb_k8_namespace
+      value: default
+    - key: oncokb_redis_cluster_num_replicas_per_master
+      value: 1
+    - key: oncokb_redis_cluster_total_num_masters
+      value: 10
+    - key: oncokb_redis_cluster_usage_threshold
+      value: 0.8
+  defaultNodeSelector:
+    workload: airflow
+  defaultTolerations:
+    - key: workload
+      operator: Equal
+      value: airflow
+      effect: NoSchedule

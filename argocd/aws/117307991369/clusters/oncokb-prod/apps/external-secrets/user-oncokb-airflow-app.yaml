@@ -1,0 +1,30 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-airflow-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-airflow-app
+  data:
+    - secretKey: ADMIN_PASSWORD
+      remoteRef:
+        key: user-oncokb-airflow-app
+        property: ADMIN_PASSWORD
+    - secretKey: REDIS_PASSWORD
+      remoteRef:
+        key: user-oncokb-airflow-app
+        property: REDIS_PASSWORD
+    # TODO: enable once SLACK_HOOK_PASSWORD is in AWS Secrets Manager, with slack_alerts_connection in airflow/values.yaml.
+    # - secretKey: SLACK_HOOK_PASSWORD
+    #   remoteRef:
+    #     key: user-oncokb-airflow-app
+    #     property: SLACK_HOOK_PASSWORD

@@ -1,0 +1,87 @@
+# Celery broker for Airflow. It has no persistent volume: queued tasks are lost if the pod restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oncokb-airflow-redis
+  labels:
+    app: oncokb-airflow-redis
+spec:
+  replicas: 1
+  strategy:
+    # Two brokers behind one Service would split the queue.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: oncokb-airflow-redis
+  template:
+    metadata:
+      labels:
+        app: oncokb-airflow-redis
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The redis user of the official Debian image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+      containers:
+        - name: redis
+          image: ecr-public.aws.com/docker/library/redis:8.12.2
+          command: ["/bin/sh", "-c"]
+          args:
+            - exec redis-server --save "" --appendonly no --requirepass "$REDISCLI_AUTH"
+          env:
+            # redis-cli reads its password from this variable.
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: user-oncokb-airflow-app
+                  key: REDIS_PASSWORD
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "redis-cli ping | grep -q PONG"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "redis-cli ping | grep -q PONG"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      nodeSelector:
+        workload: airflow
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: airflow
+          effect: NoSchedule
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oncokb-airflow-redis
+  labels:
+    app: oncokb-airflow-redis
+spec:
+  type: ClusterIP
+  selector:
+    app: oncokb-airflow-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

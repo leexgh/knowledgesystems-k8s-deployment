@@ -1,0 +1,25 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-airflow
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-airflow
+  data:
+    - secretKey: DB_USERNAME
+      remoteRef:
+        key: user-oncokb-airflow
+        property: DB_USERNAME
+    - secretKey: DB_PASSWORD
+      remoteRef:
+        key: user-oncokb-airflow
+        property: DB_PASSWORD
