@@ -1,0 +1,133 @@
+# Session store for oncokb-curation. Pod 0 is the master and the others replicate it. There is
+# no automatic failover: sessions are unavailable while pod 0 restarts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: oncokb-curation-redis
+  labels:
+    app: oncokb-curation-redis
+spec:
+  serviceName: oncokb-curation-redis-headless
+  replicas: 4
+  selector:
+    matchLabels:
+      app: oncokb-curation-redis
+  template:
+    metadata:
+      labels:
+        app: oncokb-curation-redis
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: user-dockerhub-repo-pull
+      # The redis user of the official Debian image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+      containers:
+        - name: redis
+          image: redis:8.12.2
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              if [ "$POD_NAME" != oncokb-curation-redis-0 ]; then
+                set -- --replicaof redis-master 6379
+              fi
+              exec redis-server --dir /data --save "" --appendonly yes \
+                --rename-command FLUSHALL "" --rename-command FLUSHDB "" \
+                --requirepass "$REDISCLI_AUTH" --masterauth "$REDISCLI_AUTH" "$@"
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # redis-cli reads its password from this variable.
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: user-oncokb-curation-redis
+                  key: REDIS_PASSWORD
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "-c", "redis-cli ping | grep -q PONG"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: oncokb-curation-redis
+      nodeSelector:
+        workload: curation
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: curation
+          effect: NoSchedule
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: gp3
+        resources:
+          requests:
+            storage: 4Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oncokb-curation-redis-headless
+  labels:
+    app: oncokb-curation-redis
+spec:
+  clusterIP: None
+  selector:
+    app: oncokb-curation-redis
+  ports:
+    - name: redis
+      port: 6379
+---
+# The name is REDIS_HOST in the user-oncokb-curation-redis secret.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-master
+  labels:
+    app: oncokb-curation-redis
+spec:
+  type: ClusterIP
+  selector:
+    statefulset.kubernetes.io/pod-name: oncokb-curation-redis-0
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
