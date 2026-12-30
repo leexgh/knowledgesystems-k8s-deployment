@@ -29,11 +29,11 @@ spec:
         - env:
           envFrom:
             - secretRef:
-                name: oncokb-core-data-legacy
+                name: user-oncokb-core-data-legacy
             - secretRef:
-                name: oncokb-db-msk-prod-rds-tls
+                name: user-oncokb-db-msk-prod-rds-tls
             - secretRef:
-                name: oncokb-redis-cluster
+                name: user-oncokb-redis-cluster
           image: oncokb/oncokb:1.4.10-tls.1
           command: ["java"]
           args:

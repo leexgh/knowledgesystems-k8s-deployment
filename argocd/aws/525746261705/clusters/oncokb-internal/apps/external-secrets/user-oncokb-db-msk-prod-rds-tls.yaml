@@ -1,0 +1,42 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-db-msk-prod-rds-tls
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-db-msk-prod-rds-tls
+    template:
+      data:
+        DB_URL: "jdbc:mysql://{{ .host }}:{{ .port }}"
+        DB_USERNAME: "{{ .username }}"
+        DB_PASSWORD: "{{ .password }}"
+  data:
+    - secretKey: host
+      remoteRef:
+        key: user-oncokb-db-msk-prod-rds-tls
+        property: host
+    - secretKey: port
+      remoteRef:
+        key: user-oncokb-db-msk-prod-rds-tls
+        property: port
+    - secretKey: username
+      remoteRef:
+        key: user-oncokb-db-msk-prod-rds-tls
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: user-oncokb-db-msk-prod-rds-tls
+        property: password
+    - secretKey: dbInstanceIdentifier
+      remoteRef:
+        key: user-oncokb-db-msk-prod-rds-tls
+        property: dbInstanceIdentifier
