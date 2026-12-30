@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-ncbi
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-ncbi
+  data:
+    - secretKey: NCBI_API_KEY
+      remoteRef:
+        key: user-oncokb-ncbi
+        property: NCBI_API_KEY
