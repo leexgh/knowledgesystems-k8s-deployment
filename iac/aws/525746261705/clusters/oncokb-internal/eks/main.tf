@@ -100,6 +100,12 @@ module "eks_cluster" {
   }
 }
 
+module "iam" {
+  source       = "../iam"
+  CLUSTER_NAME = module.eks_cluster.cluster_name
+  AWS_REGION   = var.AWS_REGION
+}
+
 resource "helm_release" "argocd" {
   namespace        = "argocd"
   create_namespace = true
