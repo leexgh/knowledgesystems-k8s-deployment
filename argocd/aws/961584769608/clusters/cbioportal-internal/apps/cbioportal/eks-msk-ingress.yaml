@@ -15,7 +15,7 @@ spec:
         - name: eks-msk-blue
           port: 80
 ---
-# TLS ends at the load balancer, so Traefik would report http and cBioPortal would build http URLs for the SAML login.
+# TLS ends at the load balancer, so Traefik would report http and port 80, and cBioPortal would use them in its SAML login URLs.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -25,3 +25,4 @@ spec:
   headers:
     customRequestHeaders:
       X-Forwarded-Proto: https
+      X-Forwarded-Port: "443"
