@@ -1,0 +1,90 @@
+# One certificate and route per host, so a host that can't be validated doesn't block the others.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: genome-nexus-www-cert
+  namespace: genome-nexus
+spec:
+  secretName: genome-nexus-www-cert-secret
+  dnsNames:
+    - www.genomenexus.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: genome-nexus-v1-cert
+  namespace: genome-nexus
+spec:
+  secretName: genome-nexus-v1-cert-secret
+  dnsNames:
+    - v1.genomenexus.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: genome-nexus-grch38-cert
+  namespace: genome-nexus
+spec:
+  secretName: genome-nexus-grch38-cert-secret
+  dnsNames:
+    - grch38.genomenexus.org
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: genome-nexus-www
+  namespace: genome-nexus
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`www.genomenexus.org`)
+      services:
+        - name: genome-nexus
+          port: 80
+  tls:
+    secretName: genome-nexus-www-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: genome-nexus-v1
+  namespace: genome-nexus
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`v1.genomenexus.org`)
+      services:
+        - name: genome-nexus
+          port: 80
+  tls:
+    secretName: genome-nexus-v1-cert-secret
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: genome-nexus-grch38
+  namespace: genome-nexus
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`grch38.genomenexus.org`)
+      services:
+        - name: genome-nexus-grch38
+          port: 80
+  tls:
+    secretName: genome-nexus-grch38-cert-secret
