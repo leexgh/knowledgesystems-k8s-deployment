@@ -1,0 +1,25 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: user-oncokb-admin-gmail-app
+  namespace: default
+  annotations:
+    # Applied after the ClusterSecretStore.
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: user-oncokb-admin-gmail-app
+  data:
+    - secretKey: ADMIN_EMAIL
+      remoteRef:
+        key: user-oncokb-admin-gmail-app
+        property: ADMIN_EMAIL
+    - secretKey: ADMIN_APP_PASSWORD
+      remoteRef:
+        key: user-oncokb-admin-gmail-app
+        property: ADMIN_APP_PASSWORD

@@ -15,6 +15,10 @@ spec:
   target:
     name: user-oncokb-github
   data:
+    - secretKey: GITHUB_USERNAME
+      remoteRef:
+        key: user-oncokb-github
+        property: GITHUB_USERNAME
     - secretKey: PRIVATE_REPO_ACCESS_TOKEN
       remoteRef:
         key: user-oncokb-github

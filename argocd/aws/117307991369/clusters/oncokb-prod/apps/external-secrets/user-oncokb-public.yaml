@@ -17,6 +17,7 @@ spec:
     template:
       data:
         DB_URL: "jdbc:mysql://{{ .host }}:{{ .port }}"
+        DB_HOST: "{{ .host }}"
         DB_USERNAME: "{{ .username }}"
         DB_PASSWORD: "{{ .password }}"
   data:
