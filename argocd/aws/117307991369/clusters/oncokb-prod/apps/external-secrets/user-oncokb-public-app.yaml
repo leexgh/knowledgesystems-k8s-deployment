@@ -139,14 +139,6 @@ spec:
       remoteRef:
         key: user-oncokb-public-app
         property: SENTRY_STACKTRACE_APP_PACKAGES
-    - secretKey: SPRING_MAIL_PASSWORD
-      remoteRef:
-        key: user-oncokb-public-app
-        property: SPRING_MAIL_PASSWORD
-    - secretKey: SPRING_MAIL_USERNAME
-      remoteRef:
-        key: user-oncokb-public-app
-        property: SPRING_MAIL_USERNAME
     - secretKey: APPLICATION_KEYCLOAK_ENABLED
       remoteRef:
         key: user-oncokb-public-app

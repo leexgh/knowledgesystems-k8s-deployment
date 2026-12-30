@@ -96,6 +96,10 @@ spec:
               value: "7"
             - name: APPLICATION_RATE_LIMIT_REFILL_PERIOD
               value: "1s"
+            - name: SPRING_MAIL_USERNAME
+              value: "$(ADMIN_EMAIL)"
+            - name: SPRING_MAIL_PASSWORD
+              value: "$(ADMIN_APP_PASSWORD)"
             - name: APPLICATION_SENDGRID_ENABLED
               value: "false"
             - name: APPLICATION_FRONTEND_PAYWALLENABLED
@@ -120,6 +124,8 @@ spec:
                 name: user-oncokb-public-app
             - secretRef:
                 name: user-oncokb-github
+            - secretRef:
+                name: user-oncokb-admin-gmail-app
             - secretRef:
                 name: user-redis-cluster
             - secretRef:
