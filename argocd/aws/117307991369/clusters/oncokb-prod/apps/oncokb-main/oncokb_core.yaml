@@ -73,7 +73,7 @@ spec:
             - "-Doncokb_data.access_token=$(ONCOKBDEV_PRIVATE_ACCESS_TOKEN)"
             - "-Doncokb_transcript.url=http://oncokb-transcript:9090"
             - "-Doncokb_transcript.token=$(ONCOKB_TRANSCRIPT_TOKEN)"
-            - "-Dredis.enable=false"
+            - "-Dredis.enable=true"
             - "-Dredis.type=$(REDIS_TYPE)"
             - "-Dredis.address=$(REDIS_ADDRESS)"
             - "-Dredis.password=$(REDIS_PASSWORD)"
